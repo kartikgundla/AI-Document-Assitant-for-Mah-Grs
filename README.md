@@ -50,10 +50,10 @@ to fetch them into `data/pdfs/`, then run the ingestion pipeline to build the in
 ## Team
 | Person | Area |
 |---|---|
-| Name | Data collection, page creation, OCR |
-| Name | Ingestion pipeline and knowledge base |
-| Name | AI question answering |
-| Name | Application development and verification |
+| Onkar | Data collection, page creation, OCR |
+| Maheshwari | Ingestion pipeline and knowledge base |
+| Kartik | AI question answering |
+| Shlok | Application development and verification |
 
 ## Git workflow
 - One feature branch per person, merged into `main` by pull request.
