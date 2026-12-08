@@ -1,4 +1,4 @@
-# AI-Powered-Document-Assitant-
+# AI-Powered-Document-Assitant
 Asking questions and getting info Maharashtra GR's
 
 # AI Document Assistant for Maharashtra GRs
