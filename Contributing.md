@@ -29,10 +29,10 @@ Users ask questions about Maharashtra GRs in Marathi or English. The system answ
 
 | Person | Name | Work | Main folders |
 |---|---|---|---|
-| Onkar | | Download, extraction, header parsing, OCR and accuracy tests, dataset register. Endpoints: GR list, search by department/year, PDF page serving | `backend/ingestion/` (download, extract, header_parser, ocr), `backend/routes/grs.py` |
-| Maheshwari | | Clean, normalise, chunk, embed, FAISS and BM25 index, summaries, evaluation questions and baselines, rebuild index with fine-tuned model | `backend/ingestion/` (clean, normalise, chunk, embed, build_index, summarise), `evaluation/` |
-| Kartik | | RAG, retrieval, cross-language search, Gemini, prompts, context selection, reranking, `/ask` endpoint | `backend/rag/`, `backend/routes/ask.py` |
-| Shlok | | Citations, page references, PDF viewer and highlighting, answer verification, confidence and "Not Found" threshold, embedding fine-tuning (Recall@5 report), React frontend, citation reports | `backend/verification/`, `frontend/` |
+| 1 | Onkar | Download, extraction, header parsing, OCR and accuracy tests, dataset register. Endpoints: GR list, search by department/year, PDF page serving | `backend/ingestion/` (download, extract, header_parser, ocr), `backend/routes/grs.py` |
+| 2 | Maheshwari | Clean, normalise, chunk, embed, FAISS and BM25 index, summaries, evaluation questions and baselines, rebuild index with fine-tuned model | `backend/ingestion/` (clean, normalise, chunk, embed, build_index, summarise), `evaluation/` |
+| 3 | Kartik | RAG, retrieval, cross-language search, Gemini, prompts, context selection, reranking, `/ask` endpoint | `backend/rag/`, `backend/routes/ask.py` |
+| 4 | Shlok| Citations, page references, PDF viewer and highlighting, answer verification, confidence and "Not Found" threshold, embedding fine-tuning (Recall@5 report), React frontend, citation reports | `backend/verification/`, `frontend/` |
 
 Rule: edit files in your own folders. If you need a change in someone else's file, ask them or open a pull request that they review.
 
