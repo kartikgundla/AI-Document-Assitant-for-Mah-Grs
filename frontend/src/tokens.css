@@ -1,0 +1,104 @@
+/* Defines all official colour, typography, spacing, radius, and motion tokens from DESIGN.md. */
+/* Supports System, Light, and Dark theme overrides plus Small, Default, and Large text scaling. */
+/* Every stylesheet in the app reads these CSS variables so no raw hex or pixel values are repeated. */
+
+:root {
+  --bg: #FAF7F0;
+  --surface: #FFFDF8;
+  --surface-raised: #FFFFFF;
+  --border: #E7E2D8;
+  --text: #1C1917;
+  --text-secondary: #6B645E;
+  --accent: #3B2FE0;
+  --on-accent: #FFFFFF;
+  --accent-thin: #3B2FE0;
+  --accent-pressed: #1E1A80;
+  --accent-soft: #ECEAFC;
+  --verified: #15803D;
+  --verified-bg: #E4F2E8;
+  --caution: #B45309;
+  --caution-bg: #FBEFD9;
+  --error: #B91C1C;
+  --error-bg: #FBE4E4;
+  --cite-highlight: rgba(255, 210, 0, 0.45);
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 32px;
+  --space-6: 48px;
+  --radius-card: 12px;
+  --radius-control: 8px;
+
+  --text-scale: 1;
+  --text-sm: calc(14px * var(--text-scale));
+  --text-base: calc(16px * var(--text-scale));
+  --text-title: calc(24px * var(--text-scale));
+  --font-ui: 'Poppins', sans-serif;
+  --font-answer: 'Noto Serif', 'Noto Serif Devanagari', serif;
+
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --dur-fast: 100ms;
+  --dur-panel: 250ms;
+}
+
+:root[data-text-size='small'] {
+  --text-scale: 0.9;
+}
+
+:root[data-text-size='default'] {
+  --text-scale: 1;
+}
+
+:root[data-text-size='large'] {
+  --text-scale: 1.12;
+}
+
+:root[data-theme='dark'] {
+  --bg: #0F0E17;
+  --surface: #17161F;
+  --surface-raised: #1F1E2A;
+  --border: #2B2A38;
+  --text: #ECEAF5;
+  --text-secondary: #9A97A8;
+  --accent-thin: #8B83FF;
+  --accent-pressed: #2A21B0;
+  --accent-soft: #1C1A45;
+  --verified: #4ADE80;
+  --verified-bg: rgba(74, 222, 128, 0.14);
+  --caution: #FBBF24;
+  --caution-bg: rgba(251, 191, 36, 0.14);
+  --error: #F87171;
+  --error-bg: rgba(248, 113, 113, 0.14);
+  --cite-highlight: rgba(255, 210, 0, 0.28);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #0F0E17;
+    --surface: #17161F;
+    --surface-raised: #1F1E2A;
+    --border: #2B2A38;
+    --text: #ECEAF5;
+    --text-secondary: #9A97A8;
+    --accent-thin: #8B83FF;
+    --accent-pressed: #2A21B0;
+    --accent-soft: #1C1A45;
+    --verified: #4ADE80;
+    --verified-bg: rgba(74, 222, 128, 0.14);
+    --caution: #FBBF24;
+    --caution-bg: rgba(251, 191, 36, 0.14);
+    --error: #F87171;
+    --error-bg: rgba(248, 113, 113, 0.14);
+    --cite-highlight: rgba(255, 210, 0, 0.28);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,19 +1,21 @@
-import { useEffect, useState } from 'react';
-import { ChevronDown, FileText, HelpCircle, Search, X } from 'lucide-react';
-import { DEPARTMENTS, LANGUAGES, YEARS } from '../data/mockGrs';
-import { searchGrs } from '../api';
+// Renders the calm, paper-and-ink search home screen following DESIGN.md typography and tokens.
+// Lets users search Maharashtra GRs by number, title, or keyword and filter by department, year, or language.
+// Shows recently opened GRs (or available demo resolutions when history is cleared) and a Help dialog.
 
-export default function HomePage({ recentGrIds, onOpenGr }) {
+import { useEffect, useState } from 'react';
+import { ChevronDown, HelpCircle, Search, X } from 'lucide-react';
+import { DEPARTMENTS, LANGUAGES, MOCK_GRS, YEARS } from '../data/mockGrs';
+import { searchGrs } from '../api';
+import { t } from '../i18n';
+import BrandMark from '../components/BrandMark';
+
+export default function HomePage({ lang, recentGrIds, onOpenGr }) {
   const [query, setQuery] = useState('');
   const [department, setDepartment] = useState('All departments');
   const [year, setYear] = useState('Year');
   const [language, setLanguage] = useState('all');
-  const [results, setResults] = useState([]);
-  const [loadedKey, setLoadedKey] = useState(null);
+  const [results, setResults] = useState(MOCK_GRS);
   const [showHelp, setShowHelp] = useState(false);
-
-  const searchKey = `${query}|${department}|${year}|${language}`;
-  const loading = loadedKey !== searchKey;
 
   const hasActiveFilters =
     query.trim() !== '' ||
@@ -23,17 +25,24 @@ export default function HomePage({ recentGrIds, onOpenGr }) {
 
   useEffect(() => {
     let cancelled = false;
-    const key = `${query}|${department}|${year}|${language}`;
     searchGrs({ query, department, year, language }).then((items) => {
       if (!cancelled) {
         setResults(items);
-        setLoadedKey(key);
       }
     });
     return () => {
       cancelled = true;
     };
   }, [query, department, year, language]);
+
+  useEffect(() => {
+    if (!showHelp) return;
+    const handleEsc = (e) => {
+      if (e.key === 'Escape') setShowHelp(false);
+    };
+    window.addEventListener('keydown', handleEsc);
+    return () => window.removeEventListener('keydown', handleEsc);
+  }, [showHelp]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -47,85 +56,91 @@ export default function HomePage({ recentGrIds, onOpenGr }) {
     setLanguage('all');
   };
 
-  const scrollToCards = () => {
-    document.getElementById('gr-cards-section')?.scrollIntoView({ behavior: 'smooth' });
-  };
+  // When no search filters are active, prioritize recently opened GRs (or fall back to all GRs if cleared)
+  const displayedGrs = hasActiveFilters
+    ? results
+    : recentGrIds.length > 0
+      ? recentGrIds
+          .map((id) => results.find((gr) => gr.gr_id === id))
+          .filter(Boolean)
+      : results;
+
+  const sectionTitle = hasActiveFilters
+    ? `${t(lang, 'matchingGrs')} (${displayedGrs.length})`
+    : recentGrIds.length > 0
+      ? t(lang, 'recentlyOpened')
+      : t(lang, 'demoRecords');
 
   return (
     <div className="home-shell">
-      {/* Top Header */}
       <header className="home-header">
         <div className="brand-lockup">
-          <div className="brand-icon" aria-hidden="true">
-            <FileText size={18} strokeWidth={2.1} />
-          </div>
-          <span className="brand-name">GR Assistant</span>
+          <span className="brand-square">
+            <BrandMark size={18} />
+          </span>
+          <span className="brand-name">{t(lang, 'appName')}</span>
         </div>
 
-        <nav className="home-nav">
-          <button type="button" className="nav-pill-btn" onClick={scrollToCards}>
-            Recent GRs
-          </button>
-          <button
-            type="button"
-            className="nav-text-btn"
-            onClick={() => setShowHelp(true)}
-          >
-            Help
-          </button>
-        </nav>
+        <button
+          type="button"
+          className="text-action-btn"
+          onClick={() => setShowHelp(true)}
+        >
+          <HelpCircle size={16} />
+          <span>{t(lang, 'help')}</span>
+        </button>
       </header>
 
-      {/* Center Hero & Search */}
       <main className="home-main">
         <div className="hero-section">
-          <div className="hero-eyebrow">MAHARASHTRA · GOVERNMENT RESOLUTIONS</div>
+          {/* Neutral paper eyebrow (no Neel since it is not clickable) */}
+          <div className="hero-eyebrow">{t(lang, 'eyebrow')}</div>
+
           <h1 className="hero-title">
-            Find any GR.
+            {t(lang, 'heroTitleLine1')}
             <br />
-            Ask it anything.
+            {t(lang, 'heroTitleLine2')}
           </h1>
-          <p className="hero-subtitle">
-            Search government resolutions, read the original side by side, and get clear answers with page-level citations.
-          </p>
+
+          <p className="hero-subtitle">{t(lang, 'heroSubtitle')}</p>
 
           <form className="hero-search-bar" onSubmit={handleSubmit}>
-            <Search className="hero-search-icon" size={19} />
+            <Search className="hero-search-icon" size={18} />
             <input
               type="text"
               className="hero-search-input"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search by GR number, title or keyword"
-              aria-label="Search by GR number, title or keyword"
+              placeholder={t(lang, 'searchPlaceholder')}
+              aria-label={t(lang, 'searchPlaceholder')}
             />
             {query && (
               <button
                 type="button"
-                className="hero-clear-btn"
+                className="icon-control-btn"
                 onClick={() => setQuery('')}
-                aria-label="Clear search"
+                aria-label={t(lang, 'clearSearch')}
               >
                 <X size={16} />
               </button>
             )}
-            <button type="submit" className="hero-search-submit">
-              Search
+            <button type="submit" className="primary-btn">
+              {t(lang, 'searchButton')}
             </button>
           </form>
 
-          {/* Filter Pills */}
-          <div className="filter-pills-row">
+          {/* Filter controls */}
+          <div className="filter-row">
             <div className="filter-select-wrap">
               <select
                 className="filter-select"
                 value={department}
                 onChange={(e) => setDepartment(e.target.value)}
-                aria-label="Filter by department"
+                aria-label={t(lang, 'allDepartments')}
               >
                 {DEPARTMENTS.map((dept) => (
                   <option key={dept} value={dept}>
-                    {dept}
+                    {dept === 'All departments' ? t(lang, 'allDepartments') : dept}
                   </option>
                 ))}
               </select>
@@ -137,11 +152,11 @@ export default function HomePage({ recentGrIds, onOpenGr }) {
                 className="filter-select"
                 value={year}
                 onChange={(e) => setYear(e.target.value)}
-                aria-label="Filter by year"
+                aria-label={t(lang, 'allYears')}
               >
                 {YEARS.map((y) => (
                   <option key={y} value={y}>
-                    {y}
+                    {y === 'Year' ? t(lang, 'allYears') : y}
                   </option>
                 ))}
               </select>
@@ -153,11 +168,11 @@ export default function HomePage({ recentGrIds, onOpenGr }) {
                 className="filter-select"
                 value={language}
                 onChange={(e) => setLanguage(e.target.value)}
-                aria-label="Filter by language"
+                aria-label={t(lang, 'allLanguages')}
               >
-                {LANGUAGES.map((lang) => (
-                  <option key={lang.value} value={lang.value}>
-                    {lang.label}
+                {LANGUAGES.map((item) => (
+                  <option key={item.value} value={item.value}>
+                    {item.value === 'all' ? t(lang, 'allLanguages') : item.label}
                   </option>
                 ))}
               </select>
@@ -167,102 +182,128 @@ export default function HomePage({ recentGrIds, onOpenGr }) {
         </div>
 
         {/* GR Cards Grid */}
-        <section id="gr-cards-section" className="cards-section">
+        <section className="cards-section">
           <div className="cards-section-header">
-            <span className="cards-section-title">
-              {hasActiveFilters
-                ? `Matching GRs (${results.length})`
-                : 'Recently opened'}
-            </span>
+            <h2 className="cards-section-title">{sectionTitle}</h2>
             {hasActiveFilters ? (
               <button
                 type="button"
-                className="cards-reset-link"
+                className="text-link-btn"
                 onClick={handleResetFilters}
               >
-                Clear filters
+                {t(lang, 'clearFilters')}
               </button>
             ) : (
-              <span className="cards-section-meta">Demo records</span>
+              <span className="cards-section-meta">{t(lang, 'demoRecords')}</span>
             )}
           </div>
 
-          {loading ? (
-            <div className="cards-empty">Searching resolutions…</div>
-          ) : results.length === 0 ? (
-            <div className="cards-empty">
-              No matching GRs found.{' '}
+          {displayedGrs.length === 0 ? (
+            <div className="empty-state-card">
+              <svg
+                width="48"
+                height="48"
+                viewBox="0 0 48 48"
+                fill="none"
+                aria-hidden="true"
+                className="empty-illustration"
+              >
+                <rect
+                  x="10"
+                  y="7"
+                  width="24"
+                  height="32"
+                  rx="3"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                />
+                <path
+                  d="M16 17H28M16 23H25"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                />
+                <circle
+                  cx="33"
+                  cy="33"
+                  r="6"
+                  fill="var(--surface)"
+                  stroke="var(--accent-thin)"
+                  strokeWidth="1.5"
+                />
+                <path
+                  d="M37.5 37.5L41 41"
+                  stroke="var(--accent-thin)"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                />
+              </svg>
+              <p className="empty-state-text">{t(lang, 'noResults')}</p>
               <button
                 type="button"
-                className="cards-reset-link"
+                className="text-link-btn"
                 onClick={handleResetFilters}
               >
-                Reset filters
+                {t(lang, 'clearFilters')}
               </button>
             </div>
           ) : (
             <div className="gr-cards-grid">
-              {results.map((gr) => {
-                const isRecent = recentGrIds.includes(gr.gr_id);
-                return (
-                  <button
-                    key={gr.gr_id}
-                    type="button"
-                    className="gr-card"
-                    onClick={() => onOpenGr(gr.gr_id)}
-                  >
-                    <div className="gr-card-top">
-                      <span className="gr-card-dept">{gr.department}</span>
-                      {gr.is_official ? (
-                        <span className="gr-card-badge">Official GR</span>
-                      ) : isRecent ? (
-                        <span className="gr-card-badge is-subtle">Opened</span>
-                      ) : null}
-                    </div>
-                    <h3 className="gr-card-title">{gr.short_title}</h3>
-                    <p className="gr-card-subject">{gr.subject}</p>
-                    <div className="gr-card-meta">
-                      GR No. {gr.gr_number} · {gr.display_date}
-                    </div>
-                  </button>
-                );
-              })}
+              {displayedGrs.map((gr) => (
+                <button
+                  key={gr.gr_id}
+                  type="button"
+                  className="gr-card"
+                  onClick={() => onOpenGr(gr.gr_id)}
+                >
+                  <div className="gr-card-top">
+                    <span className="gr-card-dept">
+                      {lang === 'mr' ? gr.department_mr : gr.department}
+                    </span>
+                    {gr.is_official && (
+                      <span className="gr-card-tag">{t(lang, 'officialLabel')}</span>
+                    )}
+                  </div>
+                  <h3 className="gr-card-title">{gr.short_title}</h3>
+                  <p className="gr-card-subject">{gr.subject}</p>
+                  <div className="gr-card-meta tabular-nums">
+                    {t(lang, 'grNoPrefix')} {gr.gr_number} · {gr.display_date}
+                  </div>
+                </button>
+              ))}
             </div>
           )}
         </section>
       </main>
 
-      {/* Help Modal */}
+      {/* Help Dialog */}
       {showHelp && (
-        <div className="modal-backdrop" onClick={() => setShowHelp(false)}>
-          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
-            <div className="modal-header">
-              <div className="modal-title-row">
-                <HelpCircle size={18} />
-                <h3>About this GR Assistant Prototype</h3>
-              </div>
+        <div
+          className="settings-backdrop"
+          onClick={() => setShowHelp(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="help-modal-title"
+        >
+          <div className="help-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="settings-modal-header">
+              <h2 id="help-modal-title" className="settings-modal-title">
+                {t(lang, 'helpTitle')}
+              </h2>
               <button
                 type="button"
-                className="toolbar-icon-btn"
+                className="icon-control-btn"
                 onClick={() => setShowHelp(false)}
-                aria-label="Close help"
+                aria-label={t(lang, 'close')}
               >
-                <X size={16} />
+                <X size={18} />
               </button>
             </div>
-            <div className="modal-body">
-              <p>
-                <strong>1. Search &amp; Select a GR:</strong> Search by GR number (e.g. <code>811212</code> or <code>EDU-2024</code>), title, or keyword, or pick one of the cards below.
-              </p>
-              <p>
-                <strong>2. Read &amp; Ask Side by Side:</strong> The workspace shows the PDF on the left and the grounded Q&amp;A assistant on the right.
-              </p>
-              <p>
-                <strong>3. Clickable Citations:</strong> Click any citation chip (like <code>p.1 · ¶2</code>) to jump to that page and highlight the cited passage directly on the PDF.
-              </p>
-              <p>
-                <strong>4. Out-of-Scope Handling:</strong> Asking about details not present in the GR returns <em>&ldquo;Information not found in the provided GRs.&rdquo;</em>
-              </p>
+            <div className="help-modal-body">
+              <p>{t(lang, 'helpStep1')}</p>
+              <p>{t(lang, 'helpStep2')}</p>
+              <p>{t(lang, 'helpStep3')}</p>
+              <p>{t(lang, 'helpStep4')}</p>
             </div>
           </div>
         </div>
