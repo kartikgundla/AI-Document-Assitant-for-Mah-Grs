@@ -1,86 +1,79 @@
+// Coordinates the split PDF-left and Chat-right workspace for an opened Government Resolution.
+// Holds per-GR conversation state, active page, citation highlights, and quick GR search in the top bar.
+// Handles Escape key interactions to clear citation focus and return keyboard focus to the clicked chip.
+
 import { useEffect, useRef, useState } from 'react';
-import {
-  AlignLeft,
-  Download,
-  FileText,
-  Home,
-  MessageSquare,
-  Search,
-} from 'lucide-react';
+import { Download, FileText, Search } from 'lucide-react';
 import PdfViewer from '../components/PdfViewer';
 import ChatPanel from '../components/ChatPanel';
 import { askGrQuestion, searchGrs, summarizeGr } from '../api';
+import { t } from '../i18n';
 
 export default function WorkspacePage({
+  lang,
   allGrs,
   openTabIds,
   activeGrId,
   onSelectTab,
   onCloseTab,
   onOpenGrFromSearch,
-  onGoHome,
 }) {
   const activeGr = allGrs.find((g) => g.gr_id === activeGrId) || allGrs[0];
   const openTabs = openTabIds
     .map((id) => allGrs.find((g) => g.gr_id === id))
     .filter(Boolean);
 
-  // Per-GR chat messages, active page, active citation, and optional local PDF overrides
-  const [messagesByGr, setMessagesByGr] = useState(() => {
-    const initial = {};
-    for (const gr of allGrs) {
-      initial[gr.gr_id] = gr.initial_messages || [];
-    }
-    return initial;
-  });
-  const [pageByGr, setPageByGr] = useState(() => {
-    const initial = {};
-    for (const gr of allGrs) {
-      const cited = (gr.initial_messages || []).find(
-        (m) => m.role === 'assistant' && m.citations?.length > 0,
-      );
-      if (cited) initial[gr.gr_id] = cited.citations[0].page;
-    }
-    return initial;
-  });
-  const [citationByGr, setCitationByGr] = useState(() => {
-    const initial = {};
-    for (const gr of allGrs) {
-      const cited = (gr.initial_messages || []).find(
-        (m) => m.role === 'assistant' && m.citations?.length > 0,
-      );
-      if (cited) initial[gr.gr_id] = cited.citations[0];
-    }
-    return initial;
-  });
-  const [citationKeyByGr, setCitationKeyByGr] = useState(() => {
-    const initial = {};
-    for (const gr of allGrs) {
-      const cited = (gr.initial_messages || []).find(
-        (m) => m.role === 'assistant' && m.citations?.length > 0,
-      );
-      if (cited) {
-        initial[gr.gr_id] = `${cited.id}-${cited.citations[0].page}-0`;
-      }
-    }
-    return initial;
-  });
+  // Start every GR with a fresh chat (chats are never pre-populated or persisted)
+  const [messagesByGr, setMessagesByGr] = useState({});
+  const [pageByGr, setPageByGr] = useState({});
+  const [citationByGr, setCitationByGr] = useState({});
+  const [citationKeyByGr, setCitationKeyByGr] = useState({});
   const [customPdfByGr, setCustomPdfByGr] = useState({});
   const [summaryByGr, setSummaryByGr] = useState({});
 
   const [isThinking, setIsThinking] = useState(false);
   const [panelMode, setPanelMode] = useState('chat');
+  const [mobilePdfOpen, setMobilePdfOpen] = useState(false);
 
-  // Header quick-search state
   const [quickQuery, setQuickQuery] = useState('');
   const [quickOpen, setQuickOpen] = useState(false);
   const [quickResults, setQuickResults] = useState([]);
   const quickSearchRef = useRef(null);
+  const chipRefs = useRef({});
+  const lastClickedChipKey = useRef(null);
 
   const currentPage = pageByGr[activeGr.gr_id] || 1;
   const activeCitation = citationByGr[activeGr.gr_id] || null;
   const activeCitationKey = citationKeyByGr[activeGr.gr_id] || null;
   const messages = messagesByGr[activeGr.gr_id] || [];
+
+  const registerChipRef = (key, el) => {
+    if (el) chipRefs.current[key] = el;
+  };
+
+  // Esc closes mobile PDF drawer / clears active citation and returns focus to the chip
+  useEffect(() => {
+    const handleEsc = (e) => {
+      if (e.key !== 'Escape') return;
+      if (quickOpen) {
+        setQuickOpen(false);
+        return;
+      }
+      if (mobilePdfOpen) {
+        setMobilePdfOpen(false);
+      }
+      if (citationByGr[activeGr.gr_id]) {
+        setCitationByGr((prev) => ({ ...prev, [activeGr.gr_id]: null }));
+        setCitationKeyByGr((prev) => ({ ...prev, [activeGr.gr_id]: null }));
+      }
+      const key = lastClickedChipKey.current;
+      if (key && chipRefs.current[key]) {
+        chipRefs.current[key].focus();
+      }
+    };
+    window.addEventListener('keydown', handleEsc);
+    return () => window.removeEventListener('keydown', handleEsc);
+  }, [activeGr.gr_id, citationByGr, mobilePdfOpen, quickOpen]);
 
   // Quick search filter
   useEffect(() => {
@@ -94,7 +87,6 @@ export default function WorkspacePage({
     };
   }, [quickQuery, quickOpen]);
 
-  // Close quick-search dropdown on outside click
   useEffect(() => {
     const handleClickOutside = (e) => {
       if (quickSearchRef.current && !quickSearchRef.current.contains(e.target)) {
@@ -105,7 +97,6 @@ export default function WorkspacePage({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // Load summary when switching to Summary tab
   useEffect(() => {
     if (panelMode !== 'summary') return;
     if (summaryByGr[activeGr.gr_id]) return;
@@ -119,6 +110,8 @@ export default function WorkspacePage({
   };
 
   const handleSelectCitation = (cit, citKey) => {
+    lastClickedChipKey.current = citKey;
+    setMobilePdfOpen(true);
     setPageByGr((prev) => ({ ...prev, [activeGr.gr_id]: cit.page }));
     setCitationByGr((prev) => ({ ...prev, [activeGr.gr_id]: cit }));
     setCitationKeyByGr((prev) => ({ ...prev, [activeGr.gr_id]: citKey }));
@@ -163,12 +156,11 @@ export default function WorkspacePage({
 
     if (res.status === 'ok' && res.citations?.length > 0) {
       const firstCit = res.citations[0];
+      const key = `${assistantId}-${firstCit.page}-0`;
+      lastClickedChipKey.current = key;
       setPageByGr((prev) => ({ ...prev, [grId]: firstCit.page }));
       setCitationByGr((prev) => ({ ...prev, [grId]: firstCit }));
-      setCitationKeyByGr((prev) => ({
-        ...prev,
-        [grId]: `${assistantId}-${firstCit.page}-0`,
-      }));
+      setCitationKeyByGr((prev) => ({ ...prev, [grId]: key }));
     }
   };
 
@@ -191,19 +183,8 @@ export default function WorkspacePage({
 
   return (
     <div className="workspace-shell">
-      {/* Top Bar */}
       <header className="workspace-header">
         <div className="workspace-header-left">
-          <button
-            type="button"
-            className="brand-icon-btn"
-            onClick={onGoHome}
-            title="Back to GR Search"
-            aria-label="Back to GR Search"
-          >
-            <FileText size={18} strokeWidth={2.1} />
-          </button>
-
           <div className="quick-search-wrap" ref={quickSearchRef}>
             <Search className="quick-search-icon" size={15} />
             <input
@@ -215,20 +196,22 @@ export default function WorkspacePage({
                 setQuickQuery(e.target.value);
                 setQuickOpen(true);
               }}
-              placeholder="Search another GR"
-              aria-label="Search another GR"
+              placeholder={t(lang, 'searchAnotherGr')}
+              aria-label={t(lang, 'searchAnotherGr')}
             />
 
             {quickOpen && (
               <div className="quick-search-dropdown">
                 {quickResults.length === 0 ? (
-                  <div className="quick-search-empty">No matching GRs</div>
+                  <div className="quick-search-empty">{t(lang, 'noResults')}</div>
                 ) : (
                   quickResults.map((item) => (
                     <button
                       key={item.gr_id}
                       type="button"
-                      className={`quick-search-item ${item.gr_id === activeGr.gr_id ? 'is-current' : ''}`}
+                      className={`quick-search-item ${
+                        item.gr_id === activeGr.gr_id ? 'is-current' : ''
+                      }`}
                       onClick={() => {
                         onOpenGrFromSearch(item.gr_id);
                         setQuickOpen(false);
@@ -236,7 +219,7 @@ export default function WorkspacePage({
                       }}
                     >
                       <span className="quick-item-title">{item.short_title}</span>
-                      <span className="quick-item-meta">
+                      <span className="quick-item-meta tabular-nums">
                         {item.gr_number} · {item.display_date}
                       </span>
                     </button>
@@ -247,87 +230,61 @@ export default function WorkspacePage({
           </div>
         </div>
 
-        <button
-          type="button"
-          className="download-pdf-btn"
-          onClick={handleDownloadPdf}
-        >
-          <span>Download PDF</span>
-          <Download size={14} />
-        </button>
+        <div className="workspace-header-actions">
+          <button
+            type="button"
+            className="secondary-btn mobile-pdf-toggle"
+            onClick={() => setMobilePdfOpen((prev) => !prev)}
+          >
+            <FileText size={15} />
+            <span>PDF</span>
+          </button>
+          <button
+            type="button"
+            className="secondary-btn"
+            onClick={handleDownloadPdf}
+          >
+            <Download size={15} />
+            <span>{t(lang, 'downloadPdf')}</span>
+          </button>
+        </div>
       </header>
 
-      {/* Main Body: Icon Rail + PDF Viewer + Chat */}
-      <div className="workspace-body">
-        <aside className="workspace-rail" aria-label="Workspace navigation">
-          <button
-            type="button"
-            className="rail-btn"
-            onClick={onGoHome}
-            title="Home & Search"
-            aria-label="Home & Search"
-          >
-            <Home size={18} />
-          </button>
-          <button
-            type="button"
-            className={`rail-btn ${panelMode === 'chat' ? 'is-active' : ''}`}
-            onClick={() => setPanelMode('chat')}
-            title="PDF & Q&A"
-            aria-label="PDF & Q&A"
-          >
-            <FileText size={18} />
-          </button>
-          <button
-            type="button"
-            className={`rail-btn ${panelMode === 'summary' ? 'is-active' : ''}`}
-            onClick={() => setPanelMode('summary')}
-            title="GR Summary"
-            aria-label="GR Summary"
-          >
-            <AlignLeft size={18} />
-          </button>
-          <button
-            type="button"
-            className="rail-btn"
-            onClick={() => setPanelMode('chat')}
-            title="Ask this GR"
-            aria-label="Ask this GR"
-          >
-            <MessageSquare size={18} />
-          </button>
-        </aside>
+      <div className="workspace-split">
+        <PdfViewer
+          lang={lang}
+          openTabs={openTabs}
+          activeGr={activeGr}
+          currentPage={currentPage}
+          onPageChange={handlePageChange}
+          onSelectTab={onSelectTab}
+          onCloseTab={onCloseTab}
+          activeCitation={activeCitation}
+          onClearCitation={handleClearCitation}
+          customPdfUrl={customPdfByGr[activeGr.gr_id]}
+          onUploadLocalPdf={handleUploadLocalPdf}
+          isMobileOpen={mobilePdfOpen}
+          onCloseMobilePanel={() => setMobilePdfOpen(false)}
+        />
 
-        <div className="workspace-split">
-          <PdfViewer
-            openTabs={openTabs}
-            activeGr={activeGr}
-            currentPage={currentPage}
-            onPageChange={handlePageChange}
-            onSelectTab={onSelectTab}
-            onCloseTab={onCloseTab}
-            activeCitation={activeCitation}
-            onClearCitation={handleClearCitation}
-            customPdfUrl={customPdfByGr[activeGr.gr_id]}
-            onUploadLocalPdf={handleUploadLocalPdf}
-          />
-
-          <ChatPanel
-            activeGr={activeGr}
-            messages={messages}
-            isThinking={isThinking}
-            activeCitationKey={activeCitationKey}
-            onSelectCitation={handleSelectCitation}
-            onSendQuestion={handleSendQuestion}
-            panelMode={panelMode}
-            onChangePanelMode={setPanelMode}
-            summaryPoints={summaryByGr[activeGr.gr_id] || activeGr.summary_points || []}
-            onJumpToPage={(pageNum) => {
-              handlePageChange(pageNum);
-              handleClearCitation();
-            }}
-          />
-        </div>
+        <ChatPanel
+          lang={lang}
+          activeGr={activeGr}
+          messages={messages}
+          isThinking={isThinking}
+          activeCitationKey={activeCitationKey}
+          onSelectCitation={handleSelectCitation}
+          registerChipRef={registerChipRef}
+          onSendQuestion={handleSendQuestion}
+          panelMode={panelMode}
+          onChangePanelMode={setPanelMode}
+          summaryPoints={summaryByGr[activeGr.gr_id] || activeGr.summary_points || []}
+          onJumpToPage={(pageNum) => {
+            setMobilePdfOpen(true);
+            handlePageChange(pageNum);
+            handleClearCitation();
+          }}
+        />
       </div>
     </div>
   );

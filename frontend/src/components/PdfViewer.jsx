@@ -1,11 +1,17 @@
+// Renders real PDF pages using pdfjs-dist with multi-tab switching, pagination, zoom, and local upload.
+// Fetches PDF bytes into a Uint8Array with AbortController so Vite dev and React StrictMode stay reliable.
+// Overlays PyMuPDF-compatible top-left yellow highlight boxes that fade in smoothly after the page settles.
+
 import { useEffect, useRef, useState } from 'react';
 import * as pdfjsLib from 'pdfjs-dist';
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import { ChevronLeft, ChevronRight, Minus, Plus, Upload, X } from 'lucide-react';
+import { t } from '../i18n';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 
 export default function PdfViewer({
+  lang,
   openTabs,
   activeGr,
   currentPage,
@@ -16,12 +22,14 @@ export default function PdfViewer({
   onClearCitation,
   customPdfUrl,
   onUploadLocalPdf,
+  isMobileOpen,
+  onCloseMobilePanel,
 }) {
   const [pdfDoc, setPdfDoc] = useState(null);
   const [loadedSource, setLoadedSource] = useState(null);
   const [numPages, setNumPages] = useState(activeGr?.num_pages || 1);
   const [zoom, setZoom] = useState(1.0);
-  const [pageDims, setPageDims] = useState({ width: 595, height: 842 });
+  const [pageDims, setPageDims] = useState({ width: 595, height: 842, scale: 1.15 });
   const [pdfError, setPdfError] = useState(null);
 
   const canvasRef = useRef(null);
@@ -33,7 +41,7 @@ export default function PdfViewer({
   const activeError = pdfError?.source === pdfSource ? pdfError.message : null;
   const loadingPdf = !activeError && loadedSource !== pdfSource;
 
-  // Load PDF document when source changes
+  // Fetch PDF bytes into Uint8Array and parse via pdfjs-dist
   useEffect(() => {
     if (!pdfSource) return;
     let cancelled = false;
@@ -77,7 +85,7 @@ export default function PdfViewer({
     };
   }, [pdfSource]);
 
-  // Render active page onto canvas
+  // Render active page onto canvas scaled for devicePixelRatio
   useEffect(() => {
     if (!pdfDoc || !canvasRef.current) return;
     let cancelled = false;
@@ -125,7 +133,7 @@ export default function PdfViewer({
     };
   }, [pdfDoc, currentPage, zoom]);
 
-  // Scroll highlighted box into view when citation changes
+  // Scroll highlighted passage smoothly into view when citation settles
   useEffect(() => {
     if (
       activeCitation &&
@@ -156,10 +164,13 @@ export default function PdfViewer({
   };
 
   return (
-    <div className="pdf-pane">
+    <section
+      className={`pdf-pane ${isMobileOpen ? 'is-mobile-open' : ''}`}
+      aria-label="PDF Document Viewer"
+    >
       {/* Open GR tabs */}
       <div className="pdf-tabs-bar">
-        <div className="pdf-tabs-list">
+        <div className="pdf-tabs-list" role="tablist">
           {openTabs.map((tab) => {
             const isActive = tab.gr_id === activeGr?.gr_id;
             return (
@@ -185,13 +196,22 @@ export default function PdfViewer({
                       onCloseTab(tab.gr_id);
                     }}
                   >
-                    <X size={13} />
+                    <X size={14} />
                   </button>
                 )}
               </div>
             );
           })}
         </div>
+
+        <button
+          type="button"
+          className="pdf-mobile-close icon-control-btn"
+          onClick={onCloseMobilePanel}
+          aria-label={t(lang, 'close')}
+        >
+          <X size={16} />
+        </button>
       </div>
 
       {/* Pagination & Zoom Toolbar */}
@@ -199,22 +219,22 @@ export default function PdfViewer({
         <div className="pdf-toolbar-group">
           <button
             type="button"
-            className="toolbar-icon-btn"
+            className="icon-control-btn"
             onClick={() => onPageChange(Math.max(1, currentPage - 1))}
             disabled={currentPage <= 1}
-            aria-label="Previous page"
+            aria-label={t(lang, 'prevPage')}
           >
             <ChevronLeft size={16} />
           </button>
-          <span className="toolbar-page-label">
-            Page <strong>{currentPage}</strong> of {numPages}
+          <span className="toolbar-page-label tabular-nums">
+            {t(lang, 'pageOf', { page: currentPage, total: numPages })}
           </span>
           <button
             type="button"
-            className="toolbar-icon-btn"
+            className="icon-control-btn"
             onClick={() => onPageChange(Math.min(numPages, currentPage + 1))}
             disabled={currentPage >= numPages}
-            aria-label="Next page"
+            aria-label={t(lang, 'nextPage')}
           >
             <ChevronRight size={16} />
           </button>
@@ -225,20 +245,22 @@ export default function PdfViewer({
         <div className="pdf-toolbar-group">
           <button
             type="button"
-            className="toolbar-icon-btn"
+            className="icon-control-btn"
             onClick={() => setZoom((z) => Math.max(0.6, +(z - 0.1).toFixed(2)))}
             disabled={zoom <= 0.6}
-            aria-label="Zoom out"
+            aria-label={t(lang, 'zoomOut')}
           >
             <Minus size={15} />
           </button>
-          <span className="toolbar-zoom-label">{Math.round(zoom * 100)}%</span>
+          <span className="toolbar-zoom-label tabular-nums">
+            {Math.round(zoom * 100)}%
+          </span>
           <button
             type="button"
-            className="toolbar-icon-btn"
+            className="icon-control-btn"
             onClick={() => setZoom((z) => Math.min(1.8, +(z + 0.1).toFixed(2)))}
             disabled={zoom >= 1.8}
-            aria-label="Zoom in"
+            aria-label={t(lang, 'zoomIn')}
           >
             <Plus size={15} />
           </button>
@@ -250,10 +272,10 @@ export default function PdfViewer({
               type="button"
               className="toolbar-clear-highlight"
               onClick={onClearCitation}
-              title="Clear active highlight"
+              title={t(lang, 'clearHighlight')}
             >
-              Cited · p.{activeCitation.page}
-              <X size={12} />
+              <span>{t(lang, 'citedBadge', { page: activeCitation.page })}</span>
+              <X size={13} />
             </button>
           )}
           <input
@@ -265,12 +287,12 @@ export default function PdfViewer({
           />
           <button
             type="button"
-            className="toolbar-upload-btn"
+            className="secondary-btn"
             onClick={() => fileInputRef.current?.click()}
-            title="Preview your own local PDF in this viewer"
+            title={t(lang, 'loadPdf')}
           >
-            <Upload size={13} />
-            <span>Load PDF</span>
+            <Upload size={14} />
+            <span>{t(lang, 'loadPdf')}</span>
           </button>
         </div>
       </div>
@@ -287,10 +309,12 @@ export default function PdfViewer({
               height: pageDims.height,
             }}
           >
-            {loadingPdf && <div className="pdf-loading-overlay">Rendering PDF…</div>}
+            {loadingPdf && (
+              <div className="pdf-loading-overlay">{t(lang, 'renderingPdf')}</div>
+            )}
             <canvas ref={canvasRef} className="pdf-canvas" />
 
-            {/* PyMuPDF-compatible highlight boxes (top-left origin in PDF points) */}
+            {/* Yellow highlight overlay (fades in 150ms after page settles) */}
             {showHighlight &&
               activeCitation.highlight.map((box, idx) => {
                 const left = box.x0 * renderScale;
@@ -300,23 +324,17 @@ export default function PdfViewer({
 
                 return (
                   <div
-                    key={`${activeCitation.page}-${idx}`}
+                    key={`${activeCitation.page}-${idx}-${activeCitation.quote?.slice(0, 12)}`}
                     ref={idx === 0 ? highlightRef : null}
                     className="pdf-highlight-box"
                     style={{ left, top, width, height }}
                     title={activeCitation.quote}
-                  >
-                    {idx === 0 && (
-                      <span className="pdf-cited-badge">
-                        Cited · p.{activeCitation.page}
-                      </span>
-                    )}
-                  </div>
+                  />
                 );
               })}
           </div>
         )}
       </div>
-    </div>
+    </section>
   );
 }

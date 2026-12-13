@@ -1,25 +1,8 @@
-:root {
-  --bg-page: #f7f6f2;
-  --bg-canvas: #eeede8;
-  --bg-surface: #ffffff;
-  --bg-bubble: #f4f3ee;
-  --bg-muted: #f0eee9;
-  --border: #e5e2da;
-  --border-strong: #d5d1c7;
-  --text: #16161a;
-  --text-secondary: #5c5a55;
-  --text-muted: #88857e;
-  --accent: #3b38ec;
-  --accent-hover: #2f2cd4;
-  --accent-soft: #eae9fc;
-  --accent-soft-hover: #dedcf9;
-  --highlight-bg: rgba(253, 224, 71, 0.34);
-  --highlight-border: rgba(234, 179, 8, 0.85);
-  --shadow-sm: 0 1px 2px rgba(22, 22, 26, 0.05);
-  --shadow-md: 0 8px 24px rgba(22, 22, 26, 0.06);
-  --shadow-page: 0 6px 24px rgba(22, 22, 26, 0.12);
-  --sans: 'Inter', 'Plus Jakarta Sans', 'Nirmala UI', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-}
+/* Imports the official DESIGN.md tokens and resets base page layout and typography. */
+/* Sets Poppins for interface controls and ensures full-height keyboard-accessible rendering. */
+/* Keeps global element defaults clean so component layouts rely strictly on design tokens. */
+
+@import './tokens.css';
 
 *,
 *::before,
@@ -36,19 +19,34 @@ body,
 }
 
 body {
-  font-family: var(--sans);
-  background: var(--bg-page);
+  font-family: var(--font-answer);
+  font-size: var(--text-base);
+  font-weight: 400;
+  background: var(--bg);
   color: var(--text);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-ui);
+}
+
 button,
 input,
 select {
-  font-family: inherit;
+  font-family: var(--font-answer);
+  font-size: var(--text-base);
 }
 
 button {
   cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-thin);
+  outline-offset: 2px;
 }
