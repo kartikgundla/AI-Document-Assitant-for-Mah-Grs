@@ -1,0 +1,6 @@
+# --- ingestion / knowledge base (Person 2) ---
+numpy
+sentence-transformers
+faiss-cpu
+pytest
+# --- add the others' packages below (PyMuPDF, pytesseract, fastapi, uvicorn, google-generativeai, ...)
