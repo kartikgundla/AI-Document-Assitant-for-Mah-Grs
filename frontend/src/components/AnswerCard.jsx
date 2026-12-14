@@ -5,7 +5,9 @@
 import { CheckCircle2, Info } from 'lucide-react';
 import { t } from '../i18n';
 
-export default function AnswerCard({
+
+
+export default function AnswrCard({
   lang,
   message,
   activeCitationKey,

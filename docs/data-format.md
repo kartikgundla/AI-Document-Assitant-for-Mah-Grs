@@ -117,4 +117,26 @@ For unanswerable questions, set `"answerable": false` and leave the answer field
 ## Naming rules
 - File names: `snake_case`. IDs: the GR id from the source, as a string.
 - Dates: `YYYY-MM-DD`. Encoding: UTF-8 everywhere.
-- Never change a field name without a pull request that updates this file.
+- Never change a field name without a pull request that updates this file.# Add to docs/data-format.md  (section 3, Chunk record) - tell the team in the PR
+
+```json
+{
+  "chunk_id": "201806281144318408_p1_c2",
+  "gr_id": "201806281144318408",
+  "page": 1,
+  "text": "Chunk text...",
+  "char_start": 0,
+  "char_end": 462,
+  "bbox": { "page": 1, "x": 72.0, "y": 310.5, "width": 338.2, "height": 62.0 },
+  "line_boxes": [ { "x": 72.0, "y": 310.5, "width": 338.2, "height": 14.0 } ],
+  "source": "ocr",
+  "ocr_confidence": 86.6,
+  "low_confidence": false
+}
+```
+- `bbox` / `line_boxes`: PDF points, origin top-left (same as PyMuPDF). `bbox` is `null` and `line_boxes` is `[]` for pages without word boxes.
+- `char_start` / `char_end` index into the CLEANED page text (`data/pages/pages_clean.json`), not the raw OCR text.
+- Chunk `text` is cleaned + normalised. To verify a quote, compare `fold_for_match(quote)` with `fold_for_match(page_text)` (backend/ingestion/normalise.py).
+
+# Index files (data/index/, not committed)
+faiss.index (vectors) | embeddings.npy (backup) | chunks.jsonl (row i = vector i) | bm25.pkl | index_meta.json
