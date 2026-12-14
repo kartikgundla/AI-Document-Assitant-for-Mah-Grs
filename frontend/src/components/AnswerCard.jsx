@@ -1,4 +1,17 @@
-export default function AnswerCard({ message, activeCitationKey, onSelectCitation }) {
+// Renders a single user question or grounded assistant answer card inside the chat thread.
+// Uses Noto Serif for readable answer prose, green badges strictly for verified GR checks, and Neel chips for clickable citations.
+// Hovering a citation chip previews the cited passage, and clicking jumps to the page and highlights it.
+
+import { CheckCircle2, Info } from 'lucide-react';
+import { t } from '../i18n';
+
+export default function AnswerCard({
+  lang,
+  message,
+  activeCitationKey,
+  onSelectCitation,
+  registerChipRef,
+}) {
   if (message.role === 'user') {
     return (
       <div className="chat-row chat-row-user">
@@ -11,43 +24,64 @@ export default function AnswerCard({ message, activeCitationKey, onSelectCitatio
     return (
       <div className="chat-row chat-row-assistant">
         <div className="chat-bubble-assistant is-not-found">
-          <p className="answer-paragraph">
-            Information not found in the provided GRs.
-          </p>
-          <p className="answer-not-found-hint">
-            Try asking about the institution, Academic Year extension, court reference, terms &amp; conditions, or digital signature in this resolution.
-          </p>
+          <div className="caution-badge">
+            <Info size={14} />
+            <span>{t(lang, 'notFoundTitle')}</span>
+          </div>
+          <p className="answer-not-found-hint">{t(lang, 'notFoundHint')}</p>
         </div>
       </div>
     );
   }
 
   const paragraphs = (message.text || '').split('\n\n').filter(Boolean);
+  const hasVerified =
+    Array.isArray(message.citations) &&
+    message.citations.some((c) => c.verified);
 
   return (
     <div className="chat-row chat-row-assistant">
       <div className="chat-bubble-assistant">
-        {paragraphs.map((para, i) => (
-          <p key={i} className="answer-paragraph">
-            {para}
-          </p>
-        ))}
+        {hasVerified && (
+          <div className="verified-badge">
+            <CheckCircle2 size={14} />
+            <span>{t(lang, 'verifiedBadge')}</span>
+          </div>
+        )}
+
+        <div className="answer-prose">
+          {paragraphs.map((para, i) => (
+            <p key={i} className="answer-paragraph">
+              {para}
+            </p>
+          ))}
+        </div>
 
         {Array.isArray(message.citations) && message.citations.length > 0 && (
-          <div className="citation-pills-row">
+          <div className="citation-chips-row">
             {message.citations.map((cit, idx) => {
               const citKey = `${message.id}-${cit.page}-${idx}`;
               const isSelected = activeCitationKey === citKey;
               return (
-                <button
-                  key={citKey}
-                  type="button"
-                  className={`citation-pill ${isSelected ? 'is-active' : ''}`}
-                  onClick={() => onSelectCitation(cit, citKey)}
-                  title={`Jump to page ${cit.page}: "${cit.quote}"`}
-                >
-                  p.{cit.page} · ¶{cit.paragraph || idx + 1}
-                </button>
+                <div key={citKey} className="citation-chip-wrap">
+                  <button
+                    ref={(el) => registerChipRef?.(citKey, el)}
+                    type="button"
+                    className={`citation-chip ${isSelected ? 'is-active' : ''}`}
+                    onClick={() => onSelectCitation(cit, citKey)}
+                    aria-pressed={isSelected}
+                  >
+                    p.{cit.page} · ¶{cit.paragraph || idx + 1}
+                  </button>
+                  {cit.quote && (
+                    <div className="citation-preview-popover" role="tooltip">
+                      <span className="citation-preview-page tabular-nums">
+                        p.{cit.page}
+                      </span>
+                      <p className="citation-preview-quote">{cit.quote}</p>
+                    </div>
+                  )}
+                </div>
               );
             })}
           </div>

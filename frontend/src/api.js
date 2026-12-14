@@ -1,3 +1,7 @@
+// Simulates the FastAPI backend endpoints for searching GRs, asking questions, and summarizing.
+// Reads from mockGrs.js and returns the exact JSON shapes specified in docs/data-format.md.
+// Swap these functions with real fetch calls once the Python backend is connected.
+
 import { MOCK_GRS } from './data/mockGrs';
 
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));

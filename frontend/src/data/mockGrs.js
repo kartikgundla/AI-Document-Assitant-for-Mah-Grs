@@ -1,7 +1,6 @@
-/**
- * Mock GR metadata, page text, summaries, and RAG Q&A responses.
- * Schemas follow docs/data-format.md so the backend can replace these calls 1:1.
- */
+// Holds mock Maharashtra Government Resolution metadata, summaries, and Q&A citation entries.
+// Keeps response structures aligned with docs/data-format.md so backend integration is seamless.
+// Includes the official 2026 Law College GR alongside two demo resolutions for multi-tab testing.
 
 export const MOCK_GRS = [
   {
