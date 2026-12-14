@@ -31,6 +31,7 @@ One record per page. Pages are numbered from **1**, matching the PDF viewer.
 ```
 - `source` is `"text"` (PyMuPDF) or `"ocr"` (Tesseract).
 - `ocr_confidence` is a number for OCR pages and `null` otherwise.
+- `gr_id`, `page`, `text`, and `source` are required for every page record.
 
 ## 3. Chunk record
 ```json

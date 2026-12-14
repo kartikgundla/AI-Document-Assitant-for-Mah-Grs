@@ -111,6 +111,13 @@ PDFs are not stored in the repo. Run the download script (`backend/ingestion/dow
 to fetch them into `data/pdfs/`, then run the ingestion pipeline to build the index.
 A few small sample GRs are in `data/samples/` for quick testing.
 
+For large OCR runs, process PDFs in groups of five and resume safely between
+runs. From `backend/`, use `python ingestion/ocr.py --batch 1`, then
+`--batch 2`, and so on. A different group size can be selected with
+`--batch-size 10`. Existing JSON output is reused unless `--force` is passed;
+to process every PDF in one run, use `python ingestion/ocr.py` without a batch
+or limit option.
+
 ## Team
 | Person | Area |
 |---|---|

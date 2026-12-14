@@ -1,6 +1,5 @@
 import csv
 import os
-import random
 import time
 from pathlib import Path
 
@@ -10,8 +9,7 @@ OWNER, REPO, BRANCH = "orgpedia", "mahGRs", "main"
 DEPARTMENT = "Higher_and_Technical_Education_Department"
 FOLDER = f"GRs/{DEPARTMENT}"
 
-LIMIT = 50      # start with 3 to test the PDF URL
-SEED = 42       # same sample every run
+LIMIT = 70     # newest 500 GRs for the production dataset
 DELAY = 1.0     # seconds between downloads
 
 ROOT = Path(__file__).resolve().parents[2]   # repo root
@@ -91,10 +89,7 @@ def main():
     files = get_department_files()
     print("Marathi GR records found:", len(files))
 
-    files = sorted(files)
-    selected = (random.Random(SEED).sample(files, LIMIT)
-                if len(files) > LIMIT else files)
-    selected.sort()
+    selected = sorted(files, key=lambda path: Path(path).name, reverse=True)[:LIMIT]
 
     results = []
     for i, path in enumerate(selected, start=1):
