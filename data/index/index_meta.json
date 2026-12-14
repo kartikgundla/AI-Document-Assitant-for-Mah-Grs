@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "metric": "cosine (inner product on L2-normalised vectors)",
+  "model_name": "intfloat/multilingual-e5-base",
+  "dim": 768,
+  "count": 183,
+  "chunk_ids_sha256": "dcc42dbe1ce0dda1e669dc5a61c848b93e55291947748368c18e1e4c1e94d01c",
+  "chunks_file_sha256": "3ce89e07bbe5840e05d59a9419d15c9c63cc974e47f80b5938ff3292ca3c3938"
+}

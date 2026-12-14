@@ -106,6 +106,33 @@ gr-assistant/
    ```
    The app opens at `http://localhost:5173`.
 
+## Ingestion pipeline: clean, chunk, embed, index (Person 2)
+Run these from the repository root with the venv active.
+
+```bash
+python -m pip install -r backend/requirements.txt
+python -m pytest                      # all tests; no PDFs, API keys or model download needed
+RUN_MODEL_TESTS=1 python -m pytest -m requires_model   # optional: downloads multilingual-e5-base (~1 GB)
+```
+
+Build an index from the **synthetic** sample pages (offline, uses a lexical stand-in embedder, so it
+checks the plumbing only and says nothing about real retrieval quality):
+```bash
+cd backend
+python -m ingestion.run_pipeline --pages ../data/samples/synthetic_pages.json \
+    --out ../data/index_synthetic --embedder hashing --query "Test Department sample"
+```
+With real page records, drop `--embedder hashing` (uses `intfloat/multilingual-e5-base`, downloaded on
+first use) and use the default paths from `backend/config.py`:
+```bash
+cd backend
+python -m ingestion.run_pipeline          # reads data/pages/pages.json, writes data/index/
+```
+From Python: `ingestion.run_pipeline.ingest_pages(pages, index_dir)`, then
+`ingestion.build_index.load_index(index_dir).search("question", embedder, top_k=5)`.
+Page and chunk formats are in `docs/data-format.md`; the synthetic data is described in
+`data/samples/README_SYNTHETIC.md`.
+
 ## Getting the data
 PDFs are not stored in the repo. Run the download script (`backend/ingestion/download.py`)
 to fetch them into `data/pdfs/`, then run the ingestion pipeline to build the index.

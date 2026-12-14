@@ -32,6 +32,22 @@ One record per page. Pages are numbered from **1**, matching the PDF viewer.
 - `source` is `"text"` (PyMuPDF) or `"ocr"` (Tesseract).
 - `ocr_confidence` is a number for OCR pages and `null` otherwise.
 
+Optional fields (additive; the ingestion code ignores them when absent):
+```json
+{
+  "source_pdf": "data/pdfs/202401011234567890.pdf",
+  "words": [
+    { "text": "शासन", "x0": 72.0, "y0": 100.2, "x1": 110.5, "y1": 112.0 }
+  ]
+}
+```
+- `source_pdf`: file name or path of the PDF (`pdf_path` is also accepted). Copied to every chunk.
+- `words`: word-level boxes **in reading order**, same units and origin as the highlight boxes
+  (PDF points, origin top-left, see section 4). PyMuPDF `page.get_text("words")` tuples convert with
+  `ingestion.bbox.words_from_pymupdf`. OCR (Tesseract) boxes are in pixels and must be converted to
+  points (`pt = px * 72 / dpi`) before they are put here.
+- `text` may be `null` or empty for a blank page; no chunk is produced for it.
+
 ## 3. Chunk record
 ```json
 {
@@ -44,6 +60,39 @@ One record per page. Pages are numbered from **1**, matching the PDF viewer.
 }
 ```
 A chunk never crosses a page boundary, so every chunk has exactly one page.
+
+Optional fields added to the chunk record (additive; existing consumers can ignore them):
+```json
+{
+  "bbox": { "x0": 72.0, "y0": 100.2, "x1": 410.2, "y1": 160.0 },
+  "bbox_xywh": { "page": 3, "x": 72.0, "y": 100.2, "width": 338.2, "height": 59.8 },
+  "source_pdf": "data/pdfs/202401011234567890.pdf"
+}
+```
+- `bbox`: **canonical** box. Union of the `words` boxes located inside the chunk, in PDF points with
+  the origin at the top left (`x0,y0,x1,y1`, as in section 4). It is `null` when no valid word boxes
+  were supplied. It is one rectangle around the whole chunk (coarse); exact quote highlighting is
+  still `highlight()`'s job. Never invented. Unchanged; backend modules keep using this.
+- `bbox_xywh`: **frontend** form of the same box, for jumping to the page and position:
+  `{ "page", "x", "y", "width", "height" }`. `page` is one-based (same as the chunk's `page` and the
+  PDF viewer). It is computed from `bbox` with `ingestion.bbox.to_xywh` (`x=x0`, `y=y0`,
+  `width=x1-x0`, `height=y1-y0`), so the two always agree, and it is `null` exactly when `bbox` is
+  `null`. Chunk records and search results made before this field existed have no `bbox_xywh`
+  (search results return it as `null`); rebuild the index to get it.
+- **Coordinate system (both boxes):** PDF points (1 pt = 1/72 inch), origin at the **top-left** of the
+  page, x grows right, y grows **down**. These are the units of PyMuPDF and of pdf.js
+  `page.getViewport({ scale: 1 })`. To draw on a rendered page, multiply by
+  `renderedPageWidth / pageWidthInPoints` (take the page size from the viewer; chunk records do not
+  store it). Do not use the PDF-native bottom-left origin.
+- Which field to read: the frontend uses `bbox_xywh` (`{page,x,y,width,height}`); the keys tell the
+  two formats apart (`x0/y0/x1/y1` vs `x/y/width/height`), so they cannot be confused.
+- `source_pdf`: copied from the page record, else `null`.
+- `chunk_id` is `{gr_id}_p{page}_c{n}`, `n` counting from 1 within the page. It depends only on
+  gr_id, page and position, so it is the same on every run for the same input and chunk settings.
+- `text`, `char_start` and `char_end` refer to the **prepared** page text: raw page text after
+  `ingestion.normalise.prepare_text` (clean whitespace and control characters, then Unicode NFC).
+  `char_end` is exclusive and `page_prepared[char_start:char_end] == text`. Apply the same
+  `prepare_text` to a page (and to a quote) before matching one against the other.
 
 ## 4. `POST /ask`
 Request:

@@ -1,0 +1,903 @@
+[
+ {
+  "gr_id": "SYNTH0001",
+  "page": 1,
+  "text": "[कृत्रिम चाचणी डेटा - खरा शासन निर्णय नाही]\nशासन निर्णय क्रमांक: चाचणी-०००१/प्र.क्र.१/कक्ष-१\nदिनांक: ०१ जानेवारी २०२४\nविषय: चाचणी विभागातील नमुना प्रस्तावास मान्यता देण्याबाबत.\nप्रस्तावना: हा केवळ सॉफ्टवेअर चाचणीसाठी तयार केलेला कृत्रिम मजकूर आहे। यातील नावे, क्रमांक आणि रक्कम काल्पनिक आहेत.",
+  "source": "text",
+  "language": "mr",
+  "ocr_confidence": null,
+  "source_pdf": "synthetic/SYNTH0001.pdf",
+  "synthetic": true,
+  "words": [
+   {
+    "text": "[कृत्रिम",
+    "x0": 72.0,
+    "y0": 72.0,
+    "x1": 120.0,
+    "y1": 84.0
+   },
+   {
+    "text": "चाचणी",
+    "x0": 124.0,
+    "y0": 72.0,
+    "x1": 154.0,
+    "y1": 84.0
+   },
+   {
+    "text": "डेटा",
+    "x0": 158.0,
+    "y0": 72.0,
+    "x1": 182.0,
+    "y1": 84.0
+   },
+   {
+    "text": "-",
+    "x0": 186.0,
+    "y0": 72.0,
+    "x1": 192.0,
+    "y1": 84.0
+   },
+   {
+    "text": "खरा",
+    "x0": 196.0,
+    "y0": 72.0,
+    "x1": 214.0,
+    "y1": 84.0
+   },
+   {
+    "text": "शासन",
+    "x0": 218.0,
+    "y0": 72.0,
+    "x1": 242.0,
+    "y1": 84.0
+   },
+   {
+    "text": "निर्णय",
+    "x0": 246.0,
+    "y0": 72.0,
+    "x1": 282.0,
+    "y1": 84.0
+   },
+   {
+    "text": "नाही]",
+    "x0": 286.0,
+    "y0": 72.0,
+    "x1": 316.0,
+    "y1": 84.0
+   },
+   {
+    "text": "शासन",
+    "x0": 72.0,
+    "y0": 88.0,
+    "x1": 96.0,
+    "y1": 100.0
+   },
+   {
+    "text": "निर्णय",
+    "x0": 100.0,
+    "y0": 88.0,
+    "x1": 136.0,
+    "y1": 100.0
+   },
+   {
+    "text": "क्रमांक:",
+    "x0": 140.0,
+    "y0": 88.0,
+    "x1": 188.0,
+    "y1": 100.0
+   },
+   {
+    "text": "चाचणी-०००१/प्र.क्र.१/कक्ष-१",
+    "x0": 192.0,
+    "y0": 88.0,
+    "x1": 354.0,
+    "y1": 100.0
+   },
+   {
+    "text": "दिनांक:",
+    "x0": 72.0,
+    "y0": 104.0,
+    "x1": 114.0,
+    "y1": 116.0
+   },
+   {
+    "text": "०१",
+    "x0": 118.0,
+    "y0": 104.0,
+    "x1": 130.0,
+    "y1": 116.0
+   },
+   {
+    "text": "जानेवारी",
+    "x0": 134.0,
+    "y0": 104.0,
+    "x1": 182.0,
+    "y1": 116.0
+   },
+   {
+    "text": "२०२४",
+    "x0": 186.0,
+    "y0": 104.0,
+    "x1": 210.0,
+    "y1": 116.0
+   },
+   {
+    "text": "विषय:",
+    "x0": 72.0,
+    "y0": 120.0,
+    "x1": 102.0,
+    "y1": 132.0
+   },
+   {
+    "text": "चाचणी",
+    "x0": 106.0,
+    "y0": 120.0,
+    "x1": 136.0,
+    "y1": 132.0
+   },
+   {
+    "text": "विभागातील",
+    "x0": 140.0,
+    "y0": 120.0,
+    "x1": 194.0,
+    "y1": 132.0
+   },
+   {
+    "text": "नमुना",
+    "x0": 198.0,
+    "y0": 120.0,
+    "x1": 228.0,
+    "y1": 132.0
+   },
+   {
+    "text": "प्रस्तावास",
+    "x0": 232.0,
+    "y0": 120.0,
+    "x1": 292.0,
+    "y1": 132.0
+   },
+   {
+    "text": "मान्यता",
+    "x0": 296.0,
+    "y0": 120.0,
+    "x1": 338.0,
+    "y1": 132.0
+   },
+   {
+    "text": "देण्याबाबत.",
+    "x0": 342.0,
+    "y0": 120.0,
+    "x1": 408.0,
+    "y1": 132.0
+   },
+   {
+    "text": "प्रस्तावना:",
+    "x0": 72.0,
+    "y0": 136.0,
+    "x1": 138.0,
+    "y1": 148.0
+   },
+   {
+    "text": "हा",
+    "x0": 142.0,
+    "y0": 136.0,
+    "x1": 154.0,
+    "y1": 148.0
+   },
+   {
+    "text": "केवळ",
+    "x0": 158.0,
+    "y0": 136.0,
+    "x1": 182.0,
+    "y1": 148.0
+   },
+   {
+    "text": "सॉफ्टवेअर",
+    "x0": 186.0,
+    "y0": 136.0,
+    "x1": 240.0,
+    "y1": 148.0
+   },
+   {
+    "text": "चाचणीसाठी",
+    "x0": 244.0,
+    "y0": 136.0,
+    "x1": 298.0,
+    "y1": 148.0
+   },
+   {
+    "text": "तयार",
+    "x0": 302.0,
+    "y0": 136.0,
+    "x1": 326.0,
+    "y1": 148.0
+   },
+   {
+    "text": "केलेला",
+    "x0": 330.0,
+    "y0": 136.0,
+    "x1": 366.0,
+    "y1": 148.0
+   },
+   {
+    "text": "कृत्रिम",
+    "x0": 370.0,
+    "y0": 136.0,
+    "x1": 412.0,
+    "y1": 148.0
+   },
+   {
+    "text": "मजकूर",
+    "x0": 416.0,
+    "y0": 136.0,
+    "x1": 446.0,
+    "y1": 148.0
+   },
+   {
+    "text": "आहे।",
+    "x0": 450.0,
+    "y0": 136.0,
+    "x1": 474.0,
+    "y1": 148.0
+   },
+   {
+    "text": "यातील",
+    "x0": 478.0,
+    "y0": 136.0,
+    "x1": 508.0,
+    "y1": 148.0
+   },
+   {
+    "text": "नावे,",
+    "x0": 512.0,
+    "y0": 136.0,
+    "x1": 542.0,
+    "y1": 148.0
+   },
+   {
+    "text": "क्रमांक",
+    "x0": 546.0,
+    "y0": 136.0,
+    "x1": 588.0,
+    "y1": 148.0
+   },
+   {
+    "text": "आणि",
+    "x0": 592.0,
+    "y0": 136.0,
+    "x1": 610.0,
+    "y1": 148.0
+   },
+   {
+    "text": "रक्कम",
+    "x0": 614.0,
+    "y0": 136.0,
+    "x1": 644.0,
+    "y1": 148.0
+   },
+   {
+    "text": "काल्पनिक",
+    "x0": 648.0,
+    "y0": 136.0,
+    "x1": 696.0,
+    "y1": 148.0
+   },
+   {
+    "text": "आहेत.",
+    "x0": 700.0,
+    "y0": 136.0,
+    "x1": 730.0,
+    "y1": 148.0
+   }
+  ]
+ },
+ {
+  "gr_id": "SYNTH0001",
+  "page": 2,
+  "text": "शासन निर्णय:\n(१) चाचणी विभागातील नमुना प्रस्तावास या निर्णयान्वये मान्यता देण्यात येत आहे।\n(२) या प्रस्तावासाठी रुपये ५,००,००० (अक्षरी रुपये पाच लाख फक्त) इतका काल्पनिक निधी वितरित करण्यास मंजुरी देण्यात येत आहे।\n(३) हा निधी दिनांक ३१ मार्च २०२५ पूर्वी खर्च करणे बंधनकारक राहील।\n\nअटी व शर्ती:\n(अ) निधीचा विनियोग केवळ मंजूर कामासाठीच करावा।\n(ब) खर्चाचा हिशोब दरमहा सादर करावा।\n(क) अटींचे उल्लंघन झाल्यास मंजुरी रद्द करण्यात येईल।\n\nहा शासन निर्णय केवळ चाचणीसाठी असून त्याचा कोणत्याही खऱ्या शासकीय आदेशाशी संबंध नाही।",
+  "source": "text",
+  "language": "mr",
+  "ocr_confidence": null,
+  "source_pdf": "synthetic/SYNTH0001.pdf",
+  "synthetic": true
+ },
+ {
+  "gr_id": "SYNTH0001",
+  "page": 3,
+  "text": "",
+  "source": "text",
+  "language": "mr",
+  "ocr_confidence": null,
+  "source_pdf": "synthetic/SYNTH0001.pdf",
+  "synthetic": true
+ },
+ {
+  "gr_id": "SYNTH0002",
+  "page": 1,
+  "text": "[SYNTHETIC TEST DATA - NOT A REAL GOVERNMENT RESOLUTION]\nGovernment Resolution No. TEST-0002/Case-5\nDate: 15 February 2024\nSubject: Approval of a sample proposal of the Test Department.\nPreamble: This text was written only to test software. All names, numbers and amounts are fictional.",
+  "source": "text",
+  "language": "en",
+  "ocr_confidence": null,
+  "source_pdf": "synthetic/SYNTH0002.pdf",
+  "synthetic": true,
+  "words": [
+   {
+    "text": "[SYNTHETIC",
+    "x0": 72.0,
+    "y0": 72.0,
+    "x1": 132.0,
+    "y1": 84.0
+   },
+   {
+    "text": "TEST",
+    "x0": 136.0,
+    "y0": 72.0,
+    "x1": 160.0,
+    "y1": 84.0
+   },
+   {
+    "text": "DATA",
+    "x0": 164.0,
+    "y0": 72.0,
+    "x1": 188.0,
+    "y1": 84.0
+   },
+   {
+    "text": "-",
+    "x0": 192.0,
+    "y0": 72.0,
+    "x1": 198.0,
+    "y1": 84.0
+   },
+   {
+    "text": "NOT",
+    "x0": 202.0,
+    "y0": 72.0,
+    "x1": 220.0,
+    "y1": 84.0
+   },
+   {
+    "text": "A",
+    "x0": 224.0,
+    "y0": 72.0,
+    "x1": 230.0,
+    "y1": 84.0
+   },
+   {
+    "text": "REAL",
+    "x0": 234.0,
+    "y0": 72.0,
+    "x1": 258.0,
+    "y1": 84.0
+   },
+   {
+    "text": "GOVERNMENT",
+    "x0": 262.0,
+    "y0": 72.0,
+    "x1": 322.0,
+    "y1": 84.0
+   },
+   {
+    "text": "RESOLUTION]",
+    "x0": 326.0,
+    "y0": 72.0,
+    "x1": 392.0,
+    "y1": 84.0
+   },
+   {
+    "text": "Government",
+    "x0": 72.0,
+    "y0": 88.0,
+    "x1": 132.0,
+    "y1": 100.0
+   },
+   {
+    "text": "Resolution",
+    "x0": 136.0,
+    "y0": 88.0,
+    "x1": 196.0,
+    "y1": 100.0
+   },
+   {
+    "text": "No.",
+    "x0": 200.0,
+    "y0": 88.0,
+    "x1": 218.0,
+    "y1": 100.0
+   },
+   {
+    "text": "TEST-0002/Case-5",
+    "x0": 222.0,
+    "y0": 88.0,
+    "x1": 318.0,
+    "y1": 100.0
+   },
+   {
+    "text": "Date:",
+    "x0": 72.0,
+    "y0": 104.0,
+    "x1": 102.0,
+    "y1": 116.0
+   },
+   {
+    "text": "15",
+    "x0": 106.0,
+    "y0": 104.0,
+    "x1": 118.0,
+    "y1": 116.0
+   },
+   {
+    "text": "February",
+    "x0": 122.0,
+    "y0": 104.0,
+    "x1": 170.0,
+    "y1": 116.0
+   },
+   {
+    "text": "2024",
+    "x0": 174.0,
+    "y0": 104.0,
+    "x1": 198.0,
+    "y1": 116.0
+   },
+   {
+    "text": "Subject:",
+    "x0": 120.0,
+    "y0": 120.0,
+    "x1": 72.0,
+    "y1": 132.0
+   },
+   {
+    "text": "Approval",
+    "x0": 124.0,
+    "y0": 120.0,
+    "x1": 172.0,
+    "y1": 132.0
+   },
+   {
+    "text": "of",
+    "x0": 176.0,
+    "y0": 120.0,
+    "x1": 188.0,
+    "y1": 132.0
+   },
+   {
+    "text": "a",
+    "x0": 192.0,
+    "y0": 120.0,
+    "x1": 198.0,
+    "y1": 132.0
+   },
+   {
+    "text": "sample",
+    "x0": 202.0,
+    "y0": 120.0,
+    "x1": 238.0,
+    "y1": 132.0
+   },
+   {
+    "text": "proposal",
+    "x0": 242.0,
+    "y0": 120.0,
+    "x1": 290.0,
+    "y1": 132.0
+   },
+   {
+    "text": "of",
+    "x0": 294.0,
+    "y0": 120.0,
+    "x1": 306.0,
+    "y1": 132.0
+   },
+   {
+    "text": "the",
+    "x0": 310.0,
+    "y0": 120.0,
+    "x1": 328.0,
+    "y1": 132.0
+   },
+   {
+    "text": "Test",
+    "x0": 332.0,
+    "y0": 120.0,
+    "x1": 356.0,
+    "y1": 132.0
+   },
+   {
+    "text": "Department.",
+    "x0": 360.0,
+    "y0": 120.0,
+    "x1": 426.0,
+    "y1": 132.0
+   },
+   {
+    "text": "Preamble:",
+    "x0": 72.0,
+    "y0": 136.0,
+    "x1": 126.0,
+    "y1": 148.0
+   },
+   {
+    "text": "This",
+    "x0": 130.0,
+    "y0": 136.0,
+    "x1": 154.0,
+    "y1": 148.0
+   },
+   {
+    "text": "text",
+    "x0": 158.0,
+    "y0": 136.0,
+    "x1": 182.0,
+    "y1": 148.0
+   },
+   {
+    "text": "was",
+    "x0": 186.0,
+    "y0": 136.0,
+    "x1": 204.0,
+    "y1": 148.0
+   },
+   {
+    "text": "written",
+    "x0": 208.0,
+    "y0": 136.0,
+    "x1": 250.0,
+    "y1": 148.0
+   },
+   {
+    "text": "only",
+    "x0": 254.0,
+    "y0": 136.0,
+    "x1": 278.0,
+    "y1": 148.0
+   },
+   {
+    "text": "to",
+    "x0": 282.0,
+    "y0": 136.0,
+    "x1": 294.0,
+    "y1": 148.0
+   },
+   {
+    "text": "test",
+    "x0": 298.0,
+    "y0": 136.0,
+    "x1": 322.0,
+    "y1": 148.0
+   },
+   {
+    "text": "software.",
+    "x0": 326.0,
+    "y0": 136.0,
+    "x1": 380.0,
+    "y1": 148.0
+   },
+   {
+    "text": "All",
+    "x0": 384.0,
+    "y0": 136.0,
+    "x1": 402.0,
+    "y1": 148.0
+   },
+   {
+    "text": "names,",
+    "x0": 406.0,
+    "y0": 136.0,
+    "x1": 442.0,
+    "y1": 148.0
+   },
+   {
+    "text": "numbers",
+    "x0": 446.0,
+    "y0": 136.0,
+    "x1": 488.0,
+    "y1": 148.0
+   },
+   {
+    "text": "and",
+    "x0": 492.0,
+    "y0": 136.0,
+    "x1": 510.0,
+    "y1": 148.0
+   },
+   {
+    "text": "amounts",
+    "x0": 514.0,
+    "y0": 136.0,
+    "x1": 556.0,
+    "y1": 148.0
+   },
+   {
+    "text": "are",
+    "x0": 560.0,
+    "y0": 136.0,
+    "x1": 578.0,
+    "y1": 148.0
+   },
+   {
+    "text": "fictional.",
+    "x0": 582.0,
+    "y0": 136.0,
+    "x1": 642.0,
+    "y1": 148.0
+   }
+  ]
+ },
+ {
+  "gr_id": "SYNTH0002",
+  "page": 2,
+  "text": "(1) The sample committee shall submit report number 1 to the Test Department within 11 days of the date of this resolution, and the amount of Rs. 1000 mentioned here shall remain fictional. (2) The sample committee shall submit report number 2 to the Test Department within 12 days of the date of this resolution, and the amount of Rs. 2000 mentioned here shall remain fictional. (3) The sample committee shall submit report number 3 to the Test Department within 13 days of the date of this resolution, and the amount of Rs. 3000 mentioned here shall remain fictional. (4) The sample committee shall submit report number 4 to the Test Department within 14 days of the date of this resolution, and the amount of Rs. 4000 mentioned here shall remain fictional. (5) The sample committee shall submit report number 5 to the Test Department within 15 days of the date of this resolution, and the amount of Rs. 5000 mentioned here shall remain fictional. (6) The sample committee shall submit report number 6 to the Test Department within 16 days of the date of this resolution, and the amount of Rs. 6000 mentioned here shall remain fictional.\n\n(7) The sample committee shall submit report number 7 to the Test Department within 17 days of the date of this resolution, and the amount of Rs. 7000 mentioned here shall remain fictional. (8) The sample committee shall submit report number 8 to the Test Department within 18 days of the date of this resolution, and the amount of Rs. 8000 mentioned here shall remain fictional. (9) The sample committee shall submit report number 9 to the Test Department within 19 days of the date of this resolution, and the amount of Rs. 9000 mentioned here shall remain fictional. (10) The sample committee shall submit report number 10 to the Test Department within 20 days of the date of this resolution, and the amount of Rs. 10000 mentioned here shall remain fictional. (11) The sample committee shall submit report number 11 to the Test Department within 21 days of the date of this resolution, and the amount of Rs. 11000 mentioned here shall remain fictional. (12) The sample committee shall submit report number 12 to the Test Department within 22 days of the date of this resolution, and the amount of Rs. 12000 mentioned here shall remain fictional.\n\n(13) The sample committee shall submit report number 13 to the Test Department within 23 days of the date of this resolution, and the amount of Rs. 13000 mentioned here shall remain fictional. (14) The sample committee shall submit report number 14 to the Test Department within 24 days of the date of this resolution, and the amount of Rs. 14000 mentioned here shall remain fictional. (15) The sample committee shall submit report number 15 to the Test Department within 25 days of the date of this resolution, and the amount of Rs. 15000 mentioned here shall remain fictional. (16) The sample committee shall submit report number 16 to the Test Department within 26 days of the date of this resolution, and the amount of Rs. 16000 mentioned here shall remain fictional. (17) The sample committee shall submit report number 17 to the Test Department within 27 days of the date of this resolution, and the amount of Rs. 17000 mentioned here shall remain fictional. (18) The sample committee shall submit report number 18 to the Test Department within 28 days of the date of this resolution, and the amount of Rs. 18000 mentioned here shall remain fictional.\n\n(19) The sample committee shall submit report number 19 to the Test Department within 29 days of the date of this resolution, and the amount of Rs. 19000 mentioned here shall remain fictional. (20) The sample committee shall submit report number 20 to the Test Department within 30 days of the date of this resolution, and the amount of Rs. 20000 mentioned here shall remain fictional. (21) The sample committee shall submit report number 21 to the Test Department within 31 days of the date of this resolution, and the amount of Rs. 21000 mentioned here shall remain fictional. (22) The sample committee shall submit report number 22 to the Test Department within 32 days of the date of this resolution, and the amount of Rs. 22000 mentioned here shall remain fictional. (23) The sample committee shall submit report number 23 to the Test Department within 33 days of the date of this resolution, and the amount of Rs. 23000 mentioned here shall remain fictional. (24) The sample committee shall submit report number 24 to the Test Department within 34 days of the date of this resolution, and the amount of Rs. 24000 mentioned here shall remain fictional.",
+  "source": "text",
+  "language": "en",
+  "ocr_confidence": null,
+  "source_pdf": "synthetic/SYNTH0002.pdf",
+  "synthetic": true
+ },
+ {
+  "gr_id": "SYNTH0002",
+  "page": 3,
+  "text": null,
+  "source": "text",
+  "language": "en",
+  "ocr_confidence": null,
+  "source_pdf": "synthetic/SYNTH0002.pdf",
+  "synthetic": true
+ },
+ {
+  "gr_id": "SYNTH0003",
+  "page": 1,
+  "text": "[SYNTHETIC TEST DATA]\nGR क्रमांक: TEST-0003/२०२४\nविषय: Test Department मधील sample project साठी निधी वितरण.\nThe approved amount is रुपये १,२५,००० (one lakh twenty-five thousand only).\nहा order फक्त testing साठी आहे।",
+  "source": "text",
+  "language": "mr",
+  "ocr_confidence": null,
+  "source_pdf": "synthetic/SYNTH0003.pdf",
+  "synthetic": true,
+  "words": [
+   {
+    "text": "[SYNTHETIC",
+    "x0": 72.0,
+    "y0": 72.0,
+    "x1": 132.0,
+    "y1": 84.0
+   },
+   {
+    "text": "TEST",
+    "x0": 136.0,
+    "y0": 72.0,
+    "x1": 160.0,
+    "y1": 84.0
+   },
+   {
+    "text": "DATA]",
+    "x0": 164.0,
+    "y0": 72.0,
+    "x1": 194.0,
+    "y1": 84.0
+   },
+   {
+    "text": "GR",
+    "x0": 72.0,
+    "y0": 88.0,
+    "x1": 84.0,
+    "y1": 100.0
+   },
+   {
+    "text": "क्रमांक:",
+    "x0": 88.0,
+    "y0": 88.0,
+    "x1": 136.0,
+    "y1": 100.0
+   },
+   {
+    "text": "TEST-0003/२०२४",
+    "x0": 140.0,
+    "y0": 88.0,
+    "x1": 224.0,
+    "y1": 100.0
+   },
+   {
+    "text": "विषय:",
+    "x0": 72.0,
+    "y0": 104.0,
+    "x1": 102.0,
+    "y1": 116.0
+   },
+   {
+    "text": "Test",
+    "x0": 106.0,
+    "y0": 104.0,
+    "x1": 130.0,
+    "y1": 116.0
+   },
+   {
+    "text": "Department",
+    "x0": 134.0,
+    "y0": 104.0,
+    "x1": 194.0,
+    "y1": 116.0
+   },
+   {
+    "text": "मधील",
+    "x0": 198.0,
+    "y0": 104.0,
+    "x1": 222.0,
+    "y1": 116.0
+   },
+   {
+    "text": "sample",
+    "x0": 226.0,
+    "y0": 104.0,
+    "x1": 262.0,
+    "y1": 116.0
+   },
+   {
+    "text": "project",
+    "x0": 266.0,
+    "y0": 104.0,
+    "x1": 308.0,
+    "y1": 116.0
+   },
+   {
+    "text": "साठी",
+    "x0": 312.0,
+    "y0": 104.0,
+    "x1": 336.0,
+    "y1": 116.0
+   },
+   {
+    "text": "निधी",
+    "x0": 340.0,
+    "y0": 104.0,
+    "x1": 364.0,
+    "y1": 116.0
+   },
+   {
+    "text": "वितरण.",
+    "x0": 368.0,
+    "y0": 104.0,
+    "x1": 404.0,
+    "y1": 116.0
+   },
+   {
+    "text": "The",
+    "x0": 72.0,
+    "y0": 120.0,
+    "x1": 90.0,
+    "y1": 132.0
+   },
+   {
+    "text": "approved",
+    "x0": 94.0,
+    "y0": 120.0,
+    "x1": 142.0,
+    "y1": 132.0
+   },
+   {
+    "text": "amount",
+    "x0": 146.0,
+    "y0": 120.0,
+    "x1": 182.0,
+    "y1": 132.0
+   },
+   {
+    "text": "is",
+    "x0": 186.0,
+    "y0": 120.0,
+    "x1": 198.0,
+    "y1": 132.0
+   },
+   {
+    "text": "रुपये",
+    "x0": 202.0,
+    "y0": 120.0,
+    "x1": 232.0,
+    "y1": 132.0
+   },
+   {
+    "text": "१,२५,०००",
+    "x0": 236.0,
+    "y0": 120.0,
+    "x1": 284.0,
+    "y1": 132.0
+   },
+   {
+    "text": "(one",
+    "x0": 288.0,
+    "y0": 120.0,
+    "x1": 312.0,
+    "y1": 132.0
+   },
+   {
+    "text": "lakh",
+    "x0": 316.0,
+    "y0": 120.0,
+    "x1": 340.0,
+    "y1": 132.0
+   },
+   {
+    "text": "twenty-five",
+    "x0": 344.0,
+    "y0": 120.0,
+    "x1": 410.0,
+    "y1": 132.0
+   },
+   {
+    "text": "thousand",
+    "x0": 414.0,
+    "y0": 120.0,
+    "x1": 462.0,
+    "y1": 132.0
+   },
+   {
+    "text": "only).",
+    "x0": 466.0,
+    "y0": 120.0,
+    "x1": 502.0,
+    "y1": 132.0
+   },
+   {
+    "text": "हा",
+    "x0": 72.0,
+    "y0": 136.0,
+    "x1": 84.0,
+    "y1": 148.0
+   },
+   {
+    "text": "order",
+    "x0": 88.0,
+    "y0": 136.0,
+    "x1": 118.0,
+    "y1": 148.0
+   },
+   {
+    "text": "फक्त",
+    "x0": 122.0,
+    "y0": 136.0,
+    "x1": 146.0,
+    "y1": 148.0
+   },
+   {
+    "text": "testing",
+    "x0": 150.0,
+    "y0": 136.0,
+    "x1": 192.0,
+    "y1": 148.0
+   },
+   {
+    "text": "साठी",
+    "x0": 196.0,
+    "y0": 136.0,
+    "x1": 220.0,
+    "y1": 148.0
+   },
+   {
+    "text": "आहे।",
+    "x0": 224.0,
+    "y0": 136.0,
+    "x1": 248.0,
+    "y1": 148.0
+   }
+  ]
+ },
+ {
+  "gr_id": "SYNTH0003",
+  "page": 2,
+  "text": "Clause 4: या योजनेअंतर्गत beneficiaries ची यादी १५ दिवसांत तयार करावी।\nClause 5: Funds will be released in two installments, म्हणजेच पहिला हप्ता एप्रिलमध्ये आणि दुसरा ऑक्टोबरमध्ये।\n\nNote: सर्व तारखा आणि रकमा काल्पनिक आहेत. All dates and amounts are fictional.",
+  "source": "text",
+  "language": "mr",
+  "ocr_confidence": null,
+  "source_pdf": "synthetic/SYNTH0003.pdf",
+  "synthetic": true
+ },
+ {
+  "gr_id": "SYNTH0003",
+  "page": 3,
+  "text": "   \n \n",
+  "source": "text",
+  "language": "mr",
+  "ocr_confidence": null,
+  "source_pdf": "synthetic/SYNTH0003.pdf",
+  "synthetic": true
+ }
+]
