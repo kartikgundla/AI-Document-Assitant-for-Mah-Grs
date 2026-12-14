@@ -1,0 +1,65 @@
+[
+  {
+    "id": "q001",
+    "question": "सहायक प्राध्यापकांची बदली रद्द करण्याबाबत कोणता शासन आदेश आहे?",
+    "language": "mr",
+    "answerable": true,
+    "expected_answer": "बदली रद्द करणेबाबत शासन आदेश, क्रमांक बदली-२०२१/(प्र.क्र.१०१/२१)/तांशि-१",
+    "gr_id": "202110051506205008",
+    "page": 1
+  },
+  {
+    "id": "q002",
+    "question": "शैक्षणिक वर्ष 2018-19 पासून प्रवेश क्षमतेबाबत शासनाने काय निर्णय घेतला?",
+    "language": "mr",
+    "answerable": true,
+    "expected_answer": "व्यावसायिक अभ्यासक्रमांची प्रवेश क्षमता घटवण्यास व पूर्ववत करण्यास अखिल भारतीय तंत्र शिक्षण परिषदेच्या मान्यतेनुसार शासनाची मान्यता",
+    "gr_id": "201806281144318408",
+    "page": 1
+  },
+  {
+    "id": "q003",
+    "question": "Which GR approves a new architecture degree institute from 2018-19?",
+    "language": "en",
+    "answerable": true,
+    "expected_answer": "Government approval for starting a new institute for the architecture degree course from 2018-19, based on the Council of Architecture's approval",
+    "gr_id": "201808091652341808",
+    "page": 1
+  },
+  {
+    "id": "q004",
+    "question": "What is the capital of France?",
+    "language": "en",
+    "answerable": false,
+    "expected_answer": null,
+    "gr_id": null,
+    "page": null
+  },
+  {
+    "id": "q005",
+    "question": "पिझ्झा बनवण्याची कृती सांगा.",
+    "language": "mr",
+    "answerable": false,
+    "expected_answer": null,
+    "gr_id": null,
+    "page": null
+  },
+  {
+    "id": "q006",
+    "question": "Who won the 2018 FIFA World Cup?",
+    "language": "en",
+    "answerable": false,
+    "expected_answer": null,
+    "gr_id": null,
+    "page": null
+  },
+  {
+    "id": "q007",
+    "question": "How do I train a neural network?",
+    "language": "en",
+    "answerable": false,
+    "expected_answer": null,
+    "gr_id": null,
+    "page": null
+  }
+]

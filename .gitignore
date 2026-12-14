@@ -1,6 +1,15 @@
 venv/
+.venv/
 .env
-node_modules
-__pycache__
+node_modules/
+__pycache__/
 .pytest_cache/
+
+# generated data: rebuild with the ingestion commands in README.md
+data/index/
 data/index_synthetic/
+data/cache/
+data/summaries/
+data/pages/pages.json
+data/gr_register.json
+evaluation/results*.csv

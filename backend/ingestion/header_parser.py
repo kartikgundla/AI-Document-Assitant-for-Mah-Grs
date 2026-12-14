@@ -26,7 +26,7 @@ from typing import Any, Dict, List, Optional
 
 __all__ = ["date_from_gr_id", "parse_gr_number", "parse_subject", "build_register", "main"]
 
-_DASHES = "-:–—"
+_DASHES = "-:–—ः"  # ः (visarga) is how "क्रमांकः" is usually written
 
 # Heading line such as "शासन निर्णय क्रमांक : XYZ" or "शासन आदेश क्र. XYZ". The text layer often garbles
 # the letters ("शासि", "िासन", "क्रमांल", "क्रमाांक"), so the first word is any 3-6 Devanagari letters,
@@ -55,7 +55,7 @@ def parse_gr_number(text: Optional[str], max_lines: int = 40) -> Optional[str]:
     for line in (text or "").splitlines()[:max_lines]:
         m = _NUMBER_RE.match(line) or _NUMBER_EN_RE.search(line)
         if m:
-            num = re.sub(r"\s+", " ", m.group("num")).strip(" .,-:")
+            num = re.sub(r"\s+", " ", m.group("num")).strip(" .,-:ः")
             if len(num) >= 3:
                 return num[:120]
     return None

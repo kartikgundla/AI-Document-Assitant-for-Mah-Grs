@@ -1,35 +1,26 @@
-annotated-doc==0.0.7
-annotated-types==0.8.0
-anyio==4.16.0
-click==8.5.1
-fastapi==0.165.2
-flatbuffers==25.12.19
-h11==0.16.0
-httptools==0.9.0
-idna==3.21
-networkx==3.6.1
-numpy==2.4.6
-onnxruntime==1.32.0
-opentelemetry-api==1.46.1
-packaging==26.4
-protobuf==7.36.2
-psutil==7.2.2
-pydantic==2.14.4
-pydantic_core==2.50.5
-pymupdf==2.2
-pymupdf4llm==2.2
-pymupdf_layout==2.2
-python-dotenv==1.2.4
-PyYAML==6.0.4
-starlette==1.10.0
-tabulate==0.10.0
-typing-inspection==0.4.5
-typing_extensions==4.16.0
-uvicorn==0.56.0
-watchfiles==1.3.0
-websockets==17.4
-# Ingestion and knowledge base (Person 2). Lower bounds only; not yet pinned with `pip freeze`.
+# Install from the backend/ folder:  python -m pip install -r requirements.txt
+# Tesseract itself (with the Marathi language pack, "mar") is a separate program, not a pip package.
+
+# API
+fastapi>=0.110
+uvicorn>=0.29
+pydantic>=2.6
+python-dotenv>=1.0
+
+# Gemini (answers and summaries)
+google-genai>=1.0
+
+# Ingestion: download, extract, OCR
+requests>=2.31
+pymupdf>=1.24
+pytesseract>=0.3.10
+Pillow>=10.0
+
+# Embeddings and vector index
 numpy>=1.26
-faiss-cpu>=1.8
 sentence-transformers>=3.0
+faiss-cpu>=1.8
+
+# Tests
 pytest>=8.0
+httpx>=0.27   # needed by FastAPI's TestClient
