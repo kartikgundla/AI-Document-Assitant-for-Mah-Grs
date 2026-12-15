@@ -1,14 +1,19 @@
-# data and generated files (rebuilt by running the pipeline)
+# Data and generated files
 data/
 
-# Python
-__pycache__/
-*.pyc
+# Python virtual environments
+venv/
 .venv/
+**/venv/
+**/.venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
 .pytest_cache/
 
-# secrets (Gemini key etc.)
+# Secrets
 .env
 
-# scratch file
+# Scratch file
 evaluation/questions_draft.json
