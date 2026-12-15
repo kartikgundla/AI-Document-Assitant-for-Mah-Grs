@@ -30,10 +30,20 @@ class Retriever:
 
     @classmethod
     def from_config(cls) -> "Retriever":
+        import json
+
+        import config
         from ingestion.build_index import Index
         from ingestion.embed import get_embedder
 
-        return cls(Index(), get_embedder())
+        # Use the same embedder the index was built with (so a --embedder hash test index works too)
+        name = "e5"
+        try:
+            meta = json.loads(config.INDEX_META_FILE.read_text(encoding="utf-8"))
+            name = "hash" if meta.get("embedder") == "hash" else "e5"
+        except (OSError, ValueError):
+            pass
+        return cls(Index(), get_embedder(name))
 
     def _gr_id_in_question(self, question: str) -> Optional[str]:
         found = {g for g in _GR_ID_RE.findall(question) if g in self._known_gr_ids}

@@ -122,7 +122,7 @@ export default function WorkspacePage({
     setCitationKeyByGr((prev) => ({ ...prev, [activeGr.gr_id]: null }));
   };
 
-  const handleSendQuestion = async (questionText) => {
+    const handleSendQuestion = async (questionText) => {
     const grId = activeGr.gr_id;
     const userMsg = {
       id: `u-${Date.now()}`,
@@ -144,7 +144,7 @@ export default function WorkspacePage({
       role: 'assistant',
       status: res.status,
       language: res.language,
-      text: res.answer,
+      text: res.status === 'error' ? res.message : res.answer,   // <- only this line changed
       citations: res.citations || [],
     };
 
@@ -209,9 +209,8 @@ export default function WorkspacePage({
                     <button
                       key={item.gr_id}
                       type="button"
-                      className={`quick-search-item ${
-                        item.gr_id === activeGr.gr_id ? 'is-current' : ''
-                      }`}
+                      className={`quick-search-item ${item.gr_id === activeGr.gr_id ? 'is-current' : ''
+                        }`}
                       onClick={() => {
                         onOpenGrFromSearch(item.gr_id);
                         setQuickOpen(false);
