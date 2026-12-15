@@ -1,6 +1,21 @@
-# --- ingestion / knowledge base (Person 2) ---
+# --- API ---
+fastapi
+uvicorn
+pydantic>=2
+python-dotenv
+google-genai
+
+# --- ingestion / knowledge base ---
 numpy
 sentence-transformers
 faiss-cpu
+
+# --- download and OCR (Tesseract itself, with the Marathi pack "mar", is a separate program) ---
+requests
+pymupdf
+pytesseract
+Pillow
+
+# --- tests ---
 pytest
-# --- add the others' packages below (PyMuPDF, pytesseract, fastapi, uvicorn, google-generativeai, ...)
+httpx

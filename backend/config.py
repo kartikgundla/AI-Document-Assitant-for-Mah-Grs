@@ -34,3 +34,26 @@ LOW_PAGE_CONF = 60           # pages below this average OCR confidence are flagg
 CHUNK_TARGET_CHARS = 500
 CHUNK_MAX_CHARS = 700
 CHUNK_OVERLAP_WORDS = 8
+
+
+
+
+# ---- answering / API (rag/, verification/, routes/) ---------------------
+import os
+
+try:                                    # optional: read GEMINI_API_KEY etc. from <repo>/.env
+    from dotenv import load_dotenv
+    load_dotenv(ROOT / ".env")
+except ImportError:
+    pass
+
+CACHE_DIR = DATA_DIR / "cache"          # cached Gemini answers (saves free-tier quota)
+TOP_K = int(os.getenv("GR_TOP_K", "5"))                    # chunks sent to Gemini
+# Questions whose best chunk has a cosine score below this skip Gemini and return "not found".
+# 0.0 = off. Set it from:  python evaluation/run_eval.py --calibrate
+MIN_DENSE_SCORE = float(os.getenv("GR_MIN_DENSE_SCORE", "0.0"))
+MIN_QUOTE_CHARS = int(os.getenv("GR_MIN_QUOTE_CHARS", "8"))  # shorter quotes are never "verified"
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")  # check current free-tier names in AI Studio
+ALLOW_UNVERIFIED = os.getenv("GR_ALLOW_UNVERIFIED", "").lower() in {"1", "true", "yes"}  # debug only
+CORS_ORIGINS = [o.strip() for o in os.getenv("GR_CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(",") if o.strip()]
