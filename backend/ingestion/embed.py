@@ -16,7 +16,7 @@ class E5Embedder:
         from sentence_transformers import SentenceTransformer   # heavy import, only when used
         self.name = model_name
         self.model = SentenceTransformer(model_name)
-        self.dim = self.model.get_sentence_embedding_dimension()
+        self.dim = self.model.get_embedding_dimension()
 
     def _encode(self, texts, prefix):
         vecs = self.model.encode([prefix + t for t in texts], batch_size=EMBED_BATCH_SIZE,
