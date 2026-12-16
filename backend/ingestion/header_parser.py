@@ -27,7 +27,7 @@ from typing import Any, Dict, List, Optional
 __all__ = ["date_from_gr_id", "parse_gr_number", "parse_subject", "build_register", "main"]
 
 _DASHES = "-:–—ः"  # ः (visarga) is how "क्रमांकः" is usually written
-
+DEFAULT_DEPARTMENT = "Higher and Technical Education Department"
 # Heading line such as "शासन निर्णय क्रमांक : XYZ" or "शासन आदेश क्र. XYZ". The text layer often garbles
 # the letters ("शासि", "िासन", "क्रमांल", "क्रमाांक"), so the first word is any 3-6 Devanagari letters,
 # the second any word, and the keyword is "क्र" plus an optional "मांक"-like tail. References further
@@ -102,7 +102,7 @@ def build_register(pages: List[Dict[str, Any]], manifest: Dict[str, Dict[str, st
         recs = sorted(by_gr[gr_id], key=lambda r: r["page"])
         first = recs[0]
         row = manifest.get(gr_id, {})
-        dept = (row.get("department") or "").replace("_", " ").strip() or None
+        dept = (row.get("department") or "").replace("_", " ").strip() or DEFAULT_DEPARTMENT
         register.append(
             {
                 "gr_id": gr_id,
