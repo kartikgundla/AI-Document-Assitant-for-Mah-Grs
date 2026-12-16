@@ -61,7 +61,11 @@ function App() {
   useEffect(() => {
     let cancelled = false;
     listGrs()
-      .then((items) => { if (!cancelled) setAllGrs(items); })
+      .then((items) => {
+        if (cancelled) return;
+        setAllGrs(items);
+        setRecentGrIds((prev) => prev.filter((id) => items.some((g) => g.gr_id === id)));
+      })
       .catch(() => {
         if (!cancelled) setLoadError('Cannot reach the backend. Start it with: uvicorn main:app --reload --port 8000');
       });

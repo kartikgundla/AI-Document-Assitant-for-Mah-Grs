@@ -144,7 +144,7 @@ export default function HomePage({ lang, recentGrIds, onOpenGr }) {
                 onChange={(e) => setDepartment(e.target.value)}
                 aria-label={t(lang, 'allDepartments')}
               >
-                {options.DEPARTMENTS.map((dept) => (
+                {options.departments.map((dept) => (
                   <option key={dept} value={dept}>
                     {dept === 'All departments' ? t(lang, 'allDepartments') : dept}
                   </option>
@@ -160,7 +160,7 @@ export default function HomePage({ lang, recentGrIds, onOpenGr }) {
                 onChange={(e) => setYear(e.target.value)}
                 aria-label={t(lang, 'allYears')}
               >
-                {options.YEARS.map((y) => (
+                {options.years.map((y) => (
                   <option key={y} value={y}>
                     {y === 'Year' ? t(lang, 'allYears') : y}
                   </option>
