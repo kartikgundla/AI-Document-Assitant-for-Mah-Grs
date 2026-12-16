@@ -8,7 +8,7 @@ import Sidebar from './components/Sidebar';
 import SettingsModal from './components/SettingsModal';
 import HomePage from './pages/HomePage';
 import WorkspacePage from './pages/WorkspacePage';
-import { MOCK_GRS } from './data/mockGrs';
+import { listGrs } from './api';
 import './App.css';
 
 const DEFAULT_SETTINGS = {
@@ -17,11 +17,7 @@ const DEFAULT_SETTINGS = {
   textSize: 'default',
 };
 
-const DEFAULT_RECENTS = [
-  '202612081144530308',
-  'EDU-2024-CR-18',
-  'TE-2023-CR-42',
-];
+const DEFAULT_RECENTS = [];
 
 function loadSavedSettings() {
   try {
@@ -55,10 +51,26 @@ function App() {
 
   const [settings, setSettings] = useState(loadSavedSettings);
   const [recentGrIds, setRecentGrIds] = useState(loadSavedRecents);
-  const [openTabIds, setOpenTabIds] = useState(['202612081144530308']);
-  const [activeGrId, setActiveGrId] = useState('202612081144530308');
+  const [openTabIds, setOpenTabIds] = useState([]);
+  const [activeGrId, setActiveGrId] = useState(null);
   const [isSoftSwitching, setIsSoftSwitching] = useState(false);
 
+  const [allGrs, setAllGrs] = useState([]);
+  const [loadError, setLoadError] = useState(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    listGrs()
+      .then((items) => {
+        if (cancelled) return;
+        setAllGrs(items);
+        setRecentGrIds((prev) => prev.filter((id) => items.some((g) => g.gr_id === id)));
+      })
+      .catch(() => {
+        if (!cancelled) setLoadError('Cannot reach the backend. Start it with: uvicorn main:app --reload --port 8000');
+      });
+    return () => { cancelled = true; };
+  }, []);
   // Sync theme, language, and text-size attributes to <html> and persist settings
   useEffect(() => {
     const root = document.documentElement;
@@ -141,7 +153,7 @@ function App() {
         lang={settings.language}
         collapsed={sidebarCollapsed}
         onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
-        allGrs={MOCK_GRS}
+        allGrs={allGrs}
         recentGrIds={recentGrIds}
         activeGrId={activeGrId}
         currentView={view}
@@ -151,10 +163,11 @@ function App() {
       />
 
       <div className="app-main-stage">
-        {view === 'workspace' ? (
+        {loadError && <div className="pdf-status-card">{loadError}</div>}
+        {view === 'workspace' && allGrs.length > 0 ? (
           <WorkspacePage
             lang={settings.language}
-            allGrs={MOCK_GRS}
+            allGrs={allGrs}
             openTabIds={openTabIds}
             activeGrId={activeGrId}
             onSelectTab={setActiveGrId}

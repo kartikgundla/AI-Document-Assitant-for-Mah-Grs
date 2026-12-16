@@ -4,8 +4,8 @@
 
 import { useEffect, useState } from 'react';
 import { ChevronDown, HelpCircle, Search, X } from 'lucide-react';
-import { DEPARTMENTS, LANGUAGES, MOCK_GRS, YEARS } from '../data/mockGrs';
-import { searchGrs } from '../api';
+import { LANGUAGES } from '../data/mockGrs';
+import { getFilterOptions, searchGrs } from '../api';
 import { t } from '../i18n';
 import BrandMark from '../components/BrandMark';
 
@@ -14,7 +14,13 @@ export default function HomePage({ lang, recentGrIds, onOpenGr }) {
   const [department, setDepartment] = useState('All departments');
   const [year, setYear] = useState('Year');
   const [language, setLanguage] = useState('all');
-  const [results, setResults] = useState(MOCK_GRS);
+  // state: start empty instead of MOCK_GRS, and add filter options
+  const [results, setResults] = useState([]);
+  const [options, setOptions] = useState({ departments: ['All departments'], years: ['Year'] });
+
+  useEffect(() => {
+    getFilterOptions().then(setOptions).catch(() => { });
+  }, []);
   const [showHelp, setShowHelp] = useState(false);
 
   const hasActiveFilters =
@@ -61,8 +67,8 @@ export default function HomePage({ lang, recentGrIds, onOpenGr }) {
     ? results
     : recentGrIds.length > 0
       ? recentGrIds
-          .map((id) => results.find((gr) => gr.gr_id === id))
-          .filter(Boolean)
+        .map((id) => results.find((gr) => gr.gr_id === id))
+        .filter(Boolean)
       : results;
 
   const sectionTitle = hasActiveFilters
@@ -138,7 +144,7 @@ export default function HomePage({ lang, recentGrIds, onOpenGr }) {
                 onChange={(e) => setDepartment(e.target.value)}
                 aria-label={t(lang, 'allDepartments')}
               >
-                {DEPARTMENTS.map((dept) => (
+                {options.departments.map((dept) => (
                   <option key={dept} value={dept}>
                     {dept === 'All departments' ? t(lang, 'allDepartments') : dept}
                   </option>
@@ -154,7 +160,7 @@ export default function HomePage({ lang, recentGrIds, onOpenGr }) {
                 onChange={(e) => setYear(e.target.value)}
                 aria-label={t(lang, 'allYears')}
               >
-                {YEARS.map((y) => (
+                {options.years.map((y) => (
                   <option key={y} value={y}>
                     {y === 'Year' ? t(lang, 'allYears') : y}
                   </option>
