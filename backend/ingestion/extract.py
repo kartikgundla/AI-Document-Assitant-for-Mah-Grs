@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pymupdf
 
-from ingestion.ocr import DEVA, LATIN, OUT_DIR, ocr_page
+from ingestion.ocr import DEVA, LATIN, OUT_DIR, detect_language, ocr_page
 
 # A real Marathi word never STARTS with a vowel sign. A broken text layer often does.
 MARK = re.compile(r"^[\u093a-\u094d\u0901-\u0903]")
@@ -97,8 +97,12 @@ def extract_pdf(pdf, out_dir=OUT_DIR, force=False):
             if len(doc) == 0:
                 raise ValueError("PDF has no pages")
             route, reason = choose_route(doc, pdf.stem)
-            read_page = text_layer_page if route == "text" else ocr_page
-            records = [read_page(page, pdf.stem, i) for i, page in enumerate(doc, start=1)]
+            if route == "text":
+                records = [text_layer_page(page, pdf.stem, i) for i, page in enumerate(doc, start=1)]
+            else:
+                lang, share = detect_language(doc[0])        # decided once per PDF, from page 1
+                reason += f"; language {lang} ({share:.0%} Devanagari on page 1)"
+                records = [ocr_page(page, pdf.stem, i, lang=lang) for i, page in enumerate(doc, start=1)]
 
         out.parent.mkdir(parents=True, exist_ok=True)
         tmp.write_text(json.dumps(records, ensure_ascii=False), encoding="utf-8")
