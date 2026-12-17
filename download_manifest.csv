@@ -1,4 +1,4 @@
-    gr_id,department,repository_path,local_path,status
+﻿gr_id,department,repository_path,local_path,status
 201710121514029708,Higher_and_Technical_Education_Department,GRs/Higher_and_Technical_Education_Department/201710121514029708.pdf.mr.txt,data\pdfs\201710121514029708.pdf,success (already downloaded)
 201710121531250208,Higher_and_Technical_Education_Department,GRs/Higher_and_Technical_Education_Department/201710121531250208.pdf.mr.txt,data\pdfs\201710121531250208.pdf,success (already downloaded)
 201710121721500608,Higher_and_Technical_Education_Department,GRs/Higher_and_Technical_Education_Department/201710121721500608.pdf.mr.txt,data\pdfs\201710121721500608.pdf,success (already downloaded)
@@ -4962,3 +4962,5 @@
 202609301733111608,Higher_and_Technical_Education_Department,GRs/Higher_and_Technical_Education_Department/202609301733111608.pdf.mr.txt,data\pdfs\202609301733111608.pdf,success
 202609301734389208,Higher_and_Technical_Education_Department,GRs/Higher_and_Technical_Education_Department/202609301734389208.pdf.mr.txt,data\pdfs\202609301734389208.pdf,success
 202610011745303508,Higher_and_Technical_Education_Department,GRs/Higher_and_Technical_Education_Department/202610011745303508.pdf.mr.txt,data\pdfs\202610011745303508.pdf,success
+202612161524290308,Higher_and_Technical_Education_Department,GRs/Higher_and_Technical_Education_Department/202612161524290308.pdf.mr.txt,data\pdfs\202612161524290308.pdf,success (downloaded)
+202612141503276108,Higher_and_Technical_Education_Department,GRs/Higher_and_Technical_Education_Department/202612141503276108.pdf.mr.txt,data\pdfs\202612141503276108.pdf,success (downloaded)

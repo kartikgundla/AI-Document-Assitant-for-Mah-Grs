@@ -10,69 +10,91 @@ from bs4 import BeautifulSoup
 from urllib.parse import urljoin
 
 
-# ==================================================
+# ==========================================================
 # CONFIGURATION
-# ==================================================
+# ==========================================================
 
 URL = "https://gr.maharashtra.gov.in/1145/Government-Resolutions"
 
 DEPARTMENT = "उच्च व तंत्र शिक्षण विभाग"
 
-# Change these whenever required
-START_PAGE = 8
-END_PAGE = 9
+DEPARTMENT_SLUG = "Higher_and_Technical_Education_Department"
 
+# Select the pages you want to scan
+START_PAGE = 1
+END_PAGE = 10
+
+# Storage locations
 DATA_DIR = Path("data")
 PDF_DIR = DATA_DIR / "pdfs"
-CSV_FILE = DATA_DIR / "download_manifest.csv"
 
+MANIFEST_FILE = Path("download_manifest.csv")
+
+# Existing manifest columns - DO NOT CHANGE
 CSV_FIELDS = [
-    "unique_code",
-    "title",
-    "gr_date",
-    "pdf_url"
+    "gr_id",
+    "department",
+    "repository_path",
+    "local_path",
+    "status"
 ]
 
-# ==================================================
-# SESSION
-# ==================================================
+# Repository path convention
+REPOSITORY_FOLDER = (
+    f"GRs/{DEPARTMENT_SLUG}"
+)
+
+# ==========================================================
+# HTTP SESSION
+# ==========================================================
 
 session = requests.Session()
 
 session.headers.update({
-    "User-Agent": "Mozilla/5.0"
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        "AppleWebKit/537.36 (KHTML, like Gecko) "
+        "Chrome/131.0.0.0 Safari/537.36"
+    )
 })
 
 
-# ==================================================
+# ==========================================================
 # TEXT NORMALIZATION
-# ==================================================
+# ==========================================================
 
 def normalize_text(text):
 
     text = unicodedata.normalize("NFC", text)
+
     text = text.replace("\xa0", " ")
 
     return " ".join(text.split())
 
 
-# ==================================================
-# CREATE REQUIRED FOLDERS AND CSV
-# ==================================================
+# ==========================================================
+# STORAGE SETUP
+# ==========================================================
 
 def setup_storage():
 
-    PDF_DIR.mkdir(parents=True, exist_ok=True)
+    DATA_DIR.mkdir(
+        parents=True,
+        exist_ok=True
+    )
 
-    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    PDF_DIR.mkdir(
+        parents=True,
+        exist_ok=True
+    )
 
-    if not CSV_FILE.exists():
+    if not MANIFEST_FILE.exists():
 
         with open(
-            CSV_FILE,
+            MANIFEST_FILE,
             "w",
             newline="",
-            encoding="utf-8-sig"
+            encoding="utf-8"
         ) as file:
 
             writer = csv.DictWriter(
@@ -82,19 +104,21 @@ def setup_storage():
 
             writer.writeheader()
 
-    print("Storage folders ready.")
+    print("Storage directories ready.")
+    print("PDF folder:", PDF_DIR)
+    print("Manifest:", MANIFEST_FILE)
 
 
-# ==================================================
-# LOAD EXISTING GR RECORDS
-# ==================================================
+# ==========================================================
+# LOAD EXISTING MANIFEST
+# ==========================================================
 
-def load_existing_records():
+def load_manifest():
 
     existing_records = {}
 
     with open(
-        CSV_FILE,
+        MANIFEST_FILE,
         "r",
         newline="",
         encoding="utf-8-sig"
@@ -102,35 +126,47 @@ def load_existing_records():
 
         reader = csv.DictReader(file)
 
-        if not reader.fieldnames or "unique_code" not in reader.fieldnames:
+        if not reader.fieldnames:
+            raise ValueError("Manifest CSV is empty.")
+
+        missing_columns = [
+            column
+            for column in CSV_FIELDS
+            if column not in reader.fieldnames
+        ]
+
+        if missing_columns:
             raise ValueError(
-                "CSV must contain a unique_code column."
+                f"Missing manifest columns: {missing_columns}"
             )
 
         for row in reader:
 
-            code = normalize_text(
-                row.get("unique_code", "")
+            gr_id = normalize_text(
+                row.get("gr_id", "")
             )
 
-            if code:
-                existing_records[code] = row
+            if gr_id:
+                existing_records[gr_id] = row
 
     print(
-        "Existing GR records loaded:",
+        "Existing manifest records:",
         len(existing_records)
     )
 
     return existing_records
 
 
-# ==================================================
+# ==========================================================
 # ASP.NET FORM DATA
-# ==================================================
+# ==========================================================
 
 def get_form_data(soup):
 
-    form = soup.find("form", id="frmMOLSite")
+    form = soup.find(
+        "form",
+        id="frmMOLSite"
+    )
 
     if not form:
         raise Exception("ASP.NET form not found.")
@@ -144,10 +180,16 @@ def get_form_data(soup):
         if not name:
             continue
 
-        field_type = field.get("type", "text").lower()
+        field_type = field.get(
+            "type",
+            "text"
+        ).lower()
 
         if field_type in [
-            "submit", "button", "image", "reset"
+            "submit",
+            "button",
+            "image",
+            "reset"
         ]:
             continue
 
@@ -165,17 +207,21 @@ def get_form_data(soup):
         if not name:
             continue
 
-        selected = field.find("option", selected=True)
+        selected = field.find(
+            "option",
+            selected=True
+        )
 
         if selected:
+
             data[name] = selected.get("value", "")
 
     return data
 
 
-# ==================================================
-# FIND NEXT PAGE
-# ==================================================
+# ==========================================================
+# FIND NEXT PAGE TARGET
+# ==========================================================
 
 def get_next_page_target(soup):
 
@@ -193,14 +239,17 @@ def get_next_page_target(soup):
 
         if match:
 
-            return match.group(1), match.group(2)
+            return (
+                match.group(1),
+                match.group(2)
+            )
 
     return None
 
 
-# ==================================================
+# ==========================================================
 # PAGE SIGNATURE
-# ==================================================
+# ==========================================================
 
 def get_page_signature(soup):
 
@@ -230,11 +279,15 @@ def get_page_signature(soup):
     return tuple(codes)
 
 
-# ==================================================
-# NAVIGATE BETWEEN PAGES
-# ==================================================
+# ==========================================================
+# NAVIGATE TO STARTING PAGE
+# ==========================================================
 
-def navigate_to_page(soup, current_page, target_page):
+def navigate_to_page(
+    soup,
+    current_page,
+    target_page
+):
 
     while current_page < target_page:
 
@@ -258,7 +311,9 @@ def navigate_to_page(soup, current_page, target_page):
         response = session.post(
             URL,
             data=data,
-            headers={"Referer": URL},
+            headers={
+                "Referer": URL
+            },
             timeout=40
         )
 
@@ -272,9 +327,13 @@ def navigate_to_page(soup, current_page, target_page):
         new_signature = get_page_signature(new_soup)
 
         if new_signature is None:
-            raise Exception("GR table missing after navigation.")
+
+            raise Exception(
+                "GR table missing after pagination."
+            )
 
         if new_signature == old_signature:
+
             raise Exception(
                 f"Pagination did not change at page {current_page}."
             )
@@ -283,16 +342,17 @@ def navigate_to_page(soup, current_page, target_page):
 
         current_page += 1
 
-        print(f"Navigated to page {current_page}")
+        print(
+            f"Navigated to page {current_page}"
+        )
 
         time.sleep(1)
 
     return soup
 
-
-# ==================================================
+# ==========================================================
 # EXTRACT DEPARTMENT RECORDS
-# ==================================================
+# ==========================================================
 
 def extract_records(soup):
 
@@ -320,11 +380,6 @@ def extract_records(soup):
         if department != normalize_text(DEPARTMENT):
             continue
 
-        link = cols[6].find("a", href=True)
-
-        if not link:
-            continue
-
         unique_code = normalize_text(
             cols[3].get_text(strip=True)
         )
@@ -332,9 +387,22 @@ def extract_records(soup):
         if not unique_code:
             continue
 
+        link = cols[6].find(
+            "a",
+            href=True
+        )
+
+        if not link:
+            print(
+                f"PDF link missing for GR: {unique_code}"
+            )
+            continue
+
         records.append({
 
-            "unique_code": unique_code,
+            "gr_id": unique_code,
+
+            "department": DEPARTMENT_SLUG,
 
             "title": normalize_text(
                 cols[2].get_text(" ", strip=True)
@@ -344,30 +412,71 @@ def extract_records(soup):
                 cols[4].get_text(strip=True)
             ),
 
-            "pdf_url": urljoin(URL, link["href"])
+            "pdf_url": urljoin(
+                URL,
+                link["href"]
+            )
 
         })
 
     return records
 
 
-# ==================================================
+# ==========================================================
+# CHECK EXISTING PDF
+# ==========================================================
+
+def is_valid_pdf(pdf_path):
+
+    if not pdf_path.exists():
+        return False
+
+    if pdf_path.stat().st_size < 5:
+        return False
+
+    try:
+
+        with open(pdf_path, "rb") as file:
+
+            return file.read(5) == b"%PDF-"
+
+    except OSError:
+
+        return False
+
+
+# ==========================================================
 # DOWNLOAD PDF
-# ==================================================
+# ==========================================================
 
 def download_pdf(record):
 
-    code = record["unique_code"]
-    pdf_url = record["pdf_url"]
-    pdf_path = PDF_DIR / f"{code}.pdf"
+    gr_id = record["gr_id"]
 
+    pdf_url = record["pdf_url"]
+
+    pdf_path = PDF_DIR / f"{gr_id}.pdf"
+
+    # If PDF already exists and is valid
+    if is_valid_pdf(pdf_path):
+
+        print(
+            f"PDF already downloaded: {gr_id}"
+        )
+
+        return True, "success (already downloaded)"
+
+    # Remove an invalid or incomplete existing file
     if pdf_path.exists():
-        with open(pdf_path, "rb") as file:
-            if file.read(5) == b"%PDF-":
-                print(f"PDF already exists: {code}")
-                return True
+
+        pdf_path.unlink()
+
+    temporary_path = pdf_path.with_name(
+        pdf_path.name + ".part"
+    )
 
     try:
+
         with session.get(
             pdf_url,
             timeout=60,
@@ -380,43 +489,95 @@ def download_pdf(record):
                 chunk_size=8192
             )
 
-            first_chunk = next(chunks, b"")
+            first_chunk = next(
+                chunks,
+                b""
+            )
 
             if not first_chunk.startswith(b"%PDF-"):
+
                 raise ValueError(
-                    f"Invalid PDF response: {code}"
+                    f"Invalid PDF response for GR {gr_id}"
                 )
 
-            with open(pdf_path, "wb") as file:
+            with open(
+                temporary_path,
+                "wb"
+            ) as file:
 
                 file.write(first_chunk)
 
                 for chunk in chunks:
+
                     if chunk:
                         file.write(chunk)
 
-        print(f"Downloaded: {code}")
-        return True
+        if not is_valid_pdf(temporary_path):
+
+            raise ValueError(
+                f"Downloaded PDF is invalid: {gr_id}"
+            )
+
+        temporary_path.replace(pdf_path)
+
+        print(
+            f"Downloaded successfully: {gr_id}"
+        )
+
+        return True, "success (downloaded)"
 
     except Exception as error:
 
-        if pdf_path.exists():
-            pdf_path.unlink()
+        if temporary_path.exists():
+            temporary_path.unlink()
 
-        print(f"Download failed: {code} | {error}")
-        return False
+        print(
+            f"Download failed: {gr_id} | {error}"
+        )
 
-# ==================================================
-# SAVE NEW RECORDS TO CSV
-# ==================================================
+        return False, "failed"
 
-def save_record(record, existing_records):
 
+# ==========================================================
+# UPDATE DOWNLOAD MANIFEST
+# ==========================================================
+
+def update_manifest(
+    record,
+    status,
+    existing_records
+):
+
+    gr_id = record["gr_id"]
+
+    local_path = (
+        f"data\\pdfs\\{gr_id}.pdf"
+    )
+
+    repository_path = (
+        f"{REPOSITORY_FOLDER}/{gr_id}.pdf.mr.txt"
+    )
+
+    manifest_record = {
+
+        "gr_id": gr_id,
+
+        "department": DEPARTMENT_SLUG,
+
+        "repository_path": repository_path,
+
+        "local_path": local_path,
+
+        "status": status
+
+    }
+
+    # Append without replacing existing manifest records
     with open(
-        CSV_FILE,
+        MANIFEST_FILE,
         "a",
         newline="",
-        encoding="utf-8git add ."
+        encoding="utf-8"
     ) as file:
 
         writer = csv.DictWriter(
@@ -424,32 +585,90 @@ def save_record(record, existing_records):
             fieldnames=CSV_FIELDS
         )
 
-        writer.writerow({
-            field: record.get(field, "")
-            for field in CSV_FIELDS
-        })
+        writer.writerow(manifest_record)
 
-    existing_records[record["unique_code"]] = record
+    existing_records[gr_id] = manifest_record
+
+    print(
+        f"Manifest updated: {gr_id}"
+    )
 
 
-# ==================================================
-# MAIN
-# ==================================================
+# ==========================================================
+# PROCESS A SINGLE GR
+# ==========================================================
+
+def process_record(
+    record,
+    existing_records
+):
+
+    gr_id = record["gr_id"]
+
+    print(
+        f"\nChecking GR: {gr_id}"
+    )
+
+    # Compare against manifest
+    if gr_id in existing_records:
+
+        print(
+            "Already present in manifest. Skipping."
+        )
+
+        return "skipped"
+
+    # Download the new PDF
+    success, status = download_pdf(record)
+
+    if success:
+
+        # Update manifest only after successful PDF verification
+        update_manifest(
+            record,
+            status,
+            existing_records
+        )
+
+        return "downloaded"
+
+    return "failed"
+
+
+# ==========================================================
+# MAIN COLLECTION FUNCTION
+# ==========================================================
 
 def main():
 
     if START_PAGE < 1 or END_PAGE < START_PAGE:
-        raise ValueError("Invalid page range.")
 
-    print("\n===================================")
-    print("MAHARASHTRA GR COLLECTION SYSTEM")
-    print("===================================\n")
+        raise ValueError(
+            "Invalid page range."
+        )
 
-    print(f"Pages to scan: {START_PAGE} to {END_PAGE}")
+    print("\n" + "=" * 55)
+    print("MAHARASHTRA GR - PDF COLLECTION SYSTEM")
+    print("=" * 55)
 
+    print(
+        f"Department: {DEPARTMENT}"
+    )
+
+    print(
+        f"Pages to scan: {START_PAGE} to {END_PAGE}"
+    )
+
+    print("=" * 55)
+
+    # Setup storage
     setup_storage()
 
-    existing_records = load_existing_records()
+    # Load existing manifest
+    existing_records = load_manifest()
+
+    # Open portal
+    print("\nConnecting to Maharashtra GR portal...")
 
     response = session.get(
         URL,
@@ -463,10 +682,18 @@ def main():
         "html.parser"
     )
 
-    # Navigate to starting page
+    if get_page_signature(soup) is None:
+
+        raise Exception(
+            "GR table not found on the first page."
+        )
+
+    # Navigate to requested starting page
     if START_PAGE > 1:
 
-        print(f"\nNavigating to page {START_PAGE}...\n")
+        print(
+            f"\nNavigating to page {START_PAGE}..."
+        )
 
         soup = navigate_to_page(
             soup,
@@ -476,9 +703,16 @@ def main():
 
     # Counters
     total_found = 0
+
     downloaded = 0
+
     skipped = 0
+
     failed = 0
+
+    pages_checked = 0
+
+    visited_pages = set()
 
     # Process requested pages
     for page_number in range(
@@ -486,61 +720,74 @@ def main():
         END_PAGE + 1
     ):
 
+        print("\n" + "-" * 45)
+
         signature = get_page_signature(soup)
 
         if signature is None:
-            print("GR table missing. Stopping.")
+
+            print(
+                "GR table missing. Stopping."
+            )
+
             break
+
+        if signature in visited_pages:
+
+            print(
+                "Repeated page detected. Stopping."
+            )
+
+            break
+
+        visited_pages.add(signature)
+
+        pages_checked += 1
 
         records = extract_records(soup)
 
         total_found += len(records)
 
         print(
-            f"\nPage {page_number}: "
-            f"{len(records)} matching GRs"
+            f"Page {page_number}: "
+            f"{len(records)} matching records"
         )
 
+        # Compare and download
         for record in records:
 
-            code = record["unique_code"]
+            result = process_record(
+                record,
+                existing_records
+            )
 
-            print(f"\nChecking GR: {code}")
-
-            # Compare with existing CSV
-            if code in existing_records:
-
-                print("Already exists. Skipping.")
-
-                skipped += 1
-                continue
-
-            # Download new PDF
-            success = download_pdf(record)
-
-            if success:
-
-                save_record(
-                    record,
-                    existing_records
-                )
-
+            if result == "downloaded":
                 downloaded += 1
 
-            else:
+            elif result == "skipped":
+                skipped += 1
 
+            elif result == "failed":
                 failed += 1
 
-        # Stop after requested final page
+        # Stop after final requested page
         if page_number == END_PAGE:
+
+            print(
+                "\nRequested page range completed."
+            )
+
             break
 
-        # Navigate to next page
+        # Find next page
         next_target = get_next_page_target(soup)
 
         if not next_target:
 
-            print("\nLast page reached.")
+            print(
+                "\nLast page reached."
+            )
+
             break
 
         event_target, event_argument = next_target
@@ -548,12 +795,15 @@ def main():
         data = get_form_data(soup)
 
         data["__EVENTTARGET"] = event_target
+
         data["__EVENTARGUMENT"] = event_argument
 
         response = session.post(
             URL,
             data=data,
-            headers={"Referer": URL},
+            headers={
+                "Referer": URL
+            },
             timeout=40
         )
 
@@ -571,7 +821,10 @@ def main():
             or new_signature == signature
         ):
 
-            print("Next page did not load correctly.")
+            print(
+                "Next page did not load correctly."
+            )
+
             break
 
         soup = new_soup
@@ -579,21 +832,75 @@ def main():
         time.sleep(1)
 
     # Final summary
-    print("\n===================================")
-    print("COLLECTION SUMMARY")
-    print("===================================")
+    print("\n" + "=" * 55)
+    print("GR COLLECTION SUMMARY")
+    print("=" * 55)
 
-    print("Pages requested:", START_PAGE, "to", END_PAGE)
-    print("Total matching records:", total_found)
-    print("New PDFs downloaded:", downloaded)
-    print("Existing records skipped:", skipped)
-    print("Failed downloads:", failed)
+    print(
+        f"Requested pages: {START_PAGE} to {END_PAGE}"
+    )
 
-    print("\nPDF folder:", PDF_DIR)
-    print("Metadata file:", CSV_FILE)
+    print(
+        f"Pages checked: {pages_checked}"
+    )
 
-    print("\nCollection completed.")
+    print(
+        f"Matching GR records found: {total_found}"
+    )
 
+    print(
+        f"New PDFs downloaded: {downloaded}"
+    )
+
+    print(
+        f"Existing records skipped: {skipped}"
+    )
+
+    print(
+        f"Failed downloads: {failed}"
+    )
+
+    print("-" * 55)
+
+    print(
+        f"PDF location: {PDF_DIR}"
+    )
+
+    print(
+        f"Manifest location: {MANIFEST_FILE}"
+    )
+
+    print("=" * 55)
+
+    print(
+        "\nGR collection completed."
+    )
+
+
+# ==========================================================
+# EXECUTION
+# ==========================================================
 
 if __name__ == "__main__":
-    main()
+
+    try:
+
+        main()
+
+    except KeyboardInterrupt:
+
+        print(
+            "\nProcess interrupted by user."
+        )
+
+    except Exception as error:
+
+        print(
+            f"\nFATAL ERROR: {error}"
+        )
+
+        raise
+
+    finally:
+
+        session.close()
