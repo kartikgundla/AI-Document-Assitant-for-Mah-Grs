@@ -1,4 +1,4 @@
-from ingestion.chunk import chunk_page, box_from_words
+from ingestion.chunk import box_from_words, chunk_page, chunk_pages
 
 
 def page_with_words(n, per_line=10):
