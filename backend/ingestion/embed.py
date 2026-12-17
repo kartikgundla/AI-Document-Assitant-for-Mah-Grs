@@ -23,6 +23,9 @@ class E5Embedder:
                                  normalize_embeddings=True, show_progress_bar=len(texts) > 64)
         return np.asarray(vecs, dtype="float32")
 
+    def count_tokens(self, text):
+        return len(self.model.tokenizer.tokenize(text))
+
     def encode_passages(self, texts):
         return self._encode(texts, "passage: ")
 
