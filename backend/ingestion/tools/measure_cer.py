@@ -7,7 +7,7 @@ import pymupdf
 from ingestion.extract import text_layer_page
 from ingestion.ocr import ocr_page
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 PDF_DIR = ROOT / "data" / "pdfs_golden"
 TRUTH_DIR = ROOT / "data" / "ground_truth"      # files named <pdf_name>__p<page>.txt
 
@@ -54,7 +54,11 @@ def seed(stem, page_no):
 
 
 def measure():
-    for truth_file in sorted(TRUTH_DIR.glob("*__p*.txt")):
+    files = sorted(TRUTH_DIR.glob("*__p*.txt"))
+    if not files:
+        print("No ground-truth files found in", TRUTH_DIR)
+        return
+    for truth_file in files:
         stem, page_part = truth_file.stem.split("__p")
         page_no = int(page_part)
         reference = truth_file.read_text(encoding="utf-8")
