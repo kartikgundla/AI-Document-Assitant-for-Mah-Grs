@@ -80,21 +80,30 @@ def text_layer_page(page, gr_id, number):
         "words": words,
     }
 
+class ExtractionError(Exception):
+    """One PDF could not be extracted. The message says which one and why."""
 
 def extract_pdf(pdf, out_dir=OUT_DIR, force=False):
-    """Extract one PDF into <out_dir>/<name>.json. Returns (path, what happened)."""
+    """Extract one PDF into <out_dir>/<name>.json. Returns (path, what happened).
+    Raises ExtractionError (and leaves no output file) if the PDF cannot be read."""
     pdf = Path(pdf)
     out = Path(out_dir) / f"{pdf.stem}.json"
     if out.exists() and not force:
         return out, "skipped (already extracted)"
 
-    with pymupdf.open(pdf) as doc:
-        route, reason = choose_route(doc, pdf.stem)
-        read_page = text_layer_page if route == "text" else ocr_page
-        records = [read_page(page, pdf.stem, i) for i, page in enumerate(doc, start=1)]
-
-    out.parent.mkdir(parents=True, exist_ok=True)
     tmp = out.with_suffix(".json.tmp")
-    tmp.write_text(json.dumps(records, ensure_ascii=False), encoding="utf-8")
-    os.replace(tmp, out)
+    try:
+        with pymupdf.open(pdf) as doc:
+            if len(doc) == 0:
+                raise ValueError("PDF has no pages")
+            route, reason = choose_route(doc, pdf.stem)
+            read_page = text_layer_page if route == "text" else ocr_page
+            records = [read_page(page, pdf.stem, i) for i, page in enumerate(doc, start=1)]
+
+        out.parent.mkdir(parents=True, exist_ok=True)
+        tmp.write_text(json.dumps(records, ensure_ascii=False), encoding="utf-8")
+        os.replace(tmp, out)
+    except Exception as e:
+        tmp.unlink(missing_ok=True)          # remove any half-written leftover
+        raise ExtractionError(f"{pdf.name}: {type(e).__name__}: {e}") from e
     return out, f"{route}: {reason}"
