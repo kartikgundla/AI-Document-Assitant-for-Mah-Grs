@@ -39,11 +39,12 @@ One record per page. Pages are numbered from **1**, matching the PDF viewer.
   "gr_id": "202401011234567890",
   "page": 3,
   "text": "Chunk text...",
+  "section": "शासन निर्णय",
   "char_start": 0,
   "char_end": 812
 }
 ```
-A chunk never crosses a page boundary, so every chunk has exactly one page.
+`section` is the nearest section heading, or `null`. A chunk never crosses a page boundary, so every chunk has exactly one page.
 
 ## 4. `POST /ask`
 Request:
@@ -125,6 +126,7 @@ For unanswerable questions, set `"answerable": false` and leave the answer field
   "gr_id": "201806281144318408",
   "page": 1,
   "text": "Chunk text...",
+  "section": "शासन निर्णय",
   "char_start": 0,
   "char_end": 462,
   "bbox": { "page": 1, "x": 72.0, "y": 310.5, "width": 338.2, "height": 62.0 },
