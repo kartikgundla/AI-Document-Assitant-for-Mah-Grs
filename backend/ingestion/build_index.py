@@ -22,10 +22,11 @@ from ingestion.load_pages import load_page_store
 
 
 def passage_text(chunk: dict, register: dict) -> str:
-    """Text that gets embedded: the chunk, prefixed with its GR subject when known."""
+    """Text that gets embedded: the chunk, prefixed with its GR subject and section heading when known."""
     meta = register.get(chunk["gr_id"], {})
     subject = (meta.get("subject") or "").strip()
-    return f"{subject}. {chunk['text']}" if subject else chunk["text"]
+    context = [c for c in (subject, chunk.get("section")) if c]
+    return ". ".join(context + [chunk["text"]])
 
 
 def load_register(path=config.REGISTER_FILE) -> dict:
@@ -46,7 +47,7 @@ def build(pages, words_by_gr, embedder, index_dir=config.INDEX_DIR, register=Non
     if save_clean:
         slim = [{k: v for k, v in p.items() if k != "words"} for p in clean]
         Path(save_clean).write_text(json.dumps(slim, ensure_ascii=False, indent=1), encoding="utf-8")
-    chunks = chunk_pages(clean)
+    chunks = chunk_pages(clean, count_tokens=getattr(embedder, "count_tokens", None))
     if not chunks:
         raise ValueError("No chunks produced - are the pages empty?")
 
