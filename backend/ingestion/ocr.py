@@ -19,6 +19,12 @@ DPI = 500
 LANG = "mar"
 TESS_CONFIG = "--psm 6"
 MEDIAN_SIZE = 5             # wipes out scan specks; measured 36.0% -> 12.8%
+# The language is chosen per page. A quick low-resolution pass with BOTH models
+# counts the scripts, then the real pass uses only the matching model.
+LANG_ENGLISH = "eng"
+DETECT_DPI = 150
+DETECT_LANG = "mar+eng"
+MARATHI_SHARE = 0.5      # at least this share of Devanagari letters = a Marathi page
 SCALE = 72 / DPI            # image pixels -> PDF points
 
 DEFAULT_TESSERACT = Path("C:/Program Files/Tesseract-OCR/tesseract.exe")
@@ -30,8 +36,18 @@ elif DEFAULT_TESSERACT.exists():
 DEVA = re.compile(r"[\u0900-\u097F]")
 LATIN = re.compile(r"[A-Za-z]")
 
+def detect_language(page):
+    """Quick pass with both models. Returns (language to use, Devanagari share)."""
+    pix = page.get_pixmap(dpi=DETECT_DPI)
+    img = Image.frombytes("RGB", (pix.width, pix.height), pix.samples).convert("L")
+    text = pytesseract.image_to_string(img, lang=DETECT_LANG, config=TESS_CONFIG)
+    deva, latin = len(DEVA.findall(text)), len(LATIN.findall(text))
+    share = deva / (deva + latin) if deva + latin else 1.0
+    return (LANG if share >= MARATHI_SHARE else LANG_ENGLISH), share
 
-def ocr_page(page, gr_id, number):
+def ocr_page(page, gr_id, number, lang=None):
+    if lang is None:
+        lang, _ = detect_language(page)
     pix = page.get_pixmap(dpi=DPI)
     img = Image.frombytes("RGB", (pix.width, pix.height), pix.samples)
     img = img.convert("L").filter(ImageFilter.MedianFilter(MEDIAN_SIZE))
