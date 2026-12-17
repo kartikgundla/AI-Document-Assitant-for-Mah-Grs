@@ -34,6 +34,7 @@ LOW_PAGE_CONF = 60           # pages below this average OCR confidence are flagg
 CHUNK_TARGET_CHARS = 500
 CHUNK_MAX_CHARS = 700
 CHUNK_OVERLAP_WORDS = 8
+CHUNK_MAX_TOKENS = 400       # hard cap; e5 reads 512, the rest is for the subject/section prefix
 
 
 
