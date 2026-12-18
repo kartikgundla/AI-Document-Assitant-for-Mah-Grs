@@ -88,7 +88,7 @@ gr-assistant/
    ```bash
    cd backend
    python -m venv venv
-   source venv/Scripts/activate
+   .\venv\Scripts\Activate.ps1
    python -m pip install -r requirements.txt
    ```
    On Mac or Linux, activate with `source venv/bin/activate`.
