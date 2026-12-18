@@ -15,26 +15,61 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      # 1. Checkout main code repository
+      - name: Checkout code repository
         uses: actions/checkout@v4
+        with:
+          repository: kartikgundla/AI-Document-Assitant-for-Mah-Grs
+          token: ${{ secrets.GITHUB_TOKEN }}
+          path: code
 
-      - name: Setup Python
+      # 2. Checkout separate data repository
+      - name: Checkout data repository
+        uses: actions/checkout@v4
+        with:
+          repository: kartikgundla/data
+          token: ${{ secrets.DATA_REPO_TOKEN }}
+          path: data
+
+      # 3. Set up Python
+      - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
+      # 4. Install dependencies
       - name: Install dependencies
         run: |
-          pip install -r requirements.txt
+          pip install requests beautifulsoup4 pandas
 
-      - name: Monitor new GRs
+      # 5. Run monitoring script
+      - name: Monitor and download new GRs
+        working-directory: code
         run: |
           python monitor_new_grs.py
 
-      - name: Commit updated manifest and PDFs
+      # 6. Push PDFs to data repository
+      - name: Push PDFs to data repository
+        working-directory: data
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add download_manifest.csv data/pdfs/
-          git diff --cached --quiet || git commit -m "Update Maharashtra GR records"
-          git push
+
+          git add pdfs/
+          git diff --cached --quiet || (
+            git commit -m "Add new GR PDFs" &&
+            git push
+          )
+
+      # 7. Push manifest to code repository
+      - name: Push manifest to code repository
+        working-directory: code
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add download_manifest.csv
+          git diff --cached --quiet || (
+            git commit -m "Update manifest" &&
+            git push
+          )

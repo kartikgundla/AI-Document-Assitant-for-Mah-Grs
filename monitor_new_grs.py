@@ -22,10 +22,10 @@ DEPARTMENT_SLUG = "Higher_and_Technical_Education_Department"
 
 # Select the pages you want to scan
 START_PAGE = 1
-END_PAGE = 10
+END_PAGE = 5
 
 # Storage locations
-DATA_DIR = Path("data")
+DATA_DIR = Path("../data")
 PDF_DIR = DATA_DIR / "pdfs"
 
 MANIFEST_FILE = Path("download_manifest.csv")
