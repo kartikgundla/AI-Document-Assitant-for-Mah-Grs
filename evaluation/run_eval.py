@@ -151,17 +151,38 @@ def run_full(questions: List[Dict[str, Any]], pipeline: Any, baseline: Optional[
     print(f"  details for manual checking of the answer text: {out}")
 
 
+# def pipeline_no_retrieval(pipeline: Any, question: str) -> Dict[str, Any]:
+#     """Baseline: ask Gemini with NO excerpts. Whatever it answers is unsupported by the GRs."""
+#     from rag.answer import generate_answer
+
+#     try:
+#         ans = generate_answer(question, [], pipeline.llm, cache=None)
+#     except Exception as exc:
+#         return {"status": "error", "message": str(exc)}
+#     if not ans.found:
+#         return {"status": "not_found", "answer": None, "citations": []}
+#     return {"status": "ok", "answer": ans.answer, "citations": [{"gr_id": ans.gr_id, "page": ans.page, "verified": False, "quote": ans.quote}]}
+
+_OWN_KNOWLEDGE_SYSTEM = (
+    "You answer questions about Maharashtra Government Resolutions (GRs) from your own general knowledge. "
+    'Reply with JSON only: {"answer": "..."}. If you do not know, reply {"answer": null}.'
+)
+
+
 def pipeline_no_retrieval(pipeline: Any, question: str) -> Dict[str, Any]:
-    """Baseline: ask Gemini with NO excerpts. Whatever it answers is unsupported by the GRs."""
-    from rag.answer import generate_answer
+    """Baseline: Gemini answers from its own knowledge, with NO GR text and no citation.
+    (The normal prompt forbids outside knowledge, so with no excerpts it would always say "not found",
+    which would make this baseline meaningless.) Any answer given here is unsupported by the GRs."""
+    from rag.answer import extract_json_object
 
     try:
-        ans = generate_answer(question, [], pipeline.llm, cache=None)
+        obj = extract_json_object(pipeline.llm.generate(_OWN_KNOWLEDGE_SYSTEM, f"Question: {question.strip()}"))
     except Exception as exc:
         return {"status": "error", "message": str(exc)}
-    if not ans.found:
+    ans = obj.get("answer")
+    if not isinstance(ans, str) or not ans.strip():
         return {"status": "not_found", "answer": None, "citations": []}
-    return {"status": "ok", "answer": ans.answer, "citations": [{"gr_id": ans.gr_id, "page": ans.page, "verified": False, "quote": ans.quote}]}
+    return {"status": "ok", "answer": ans.strip(), "citations": []}
 
 
 def main(argv: Optional[List[str]] = None) -> int:
@@ -173,7 +194,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     args = ap.parse_args(argv)
 
     questions = load_questions(Path(args.questions))
-    retriever = Retriever.from_config()
+    from rag.answer import build_llm_from_config as _build_llm   # lets GR_QUERY_TRANSLATE=1 work in evaluation
+    retriever = Retriever.from_config(llm=_build_llm())
 
     if args.retrieval_only or args.calibrate:
         rep = retrieval_report(questions, retriever)
