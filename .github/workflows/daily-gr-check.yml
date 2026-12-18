@@ -29,7 +29,7 @@ jobs:
         with:
           repository: kartikgundla/Data
           token: ${{ secrets.DATA_REPO_TOKEN }}
-          path: data
+          path: Data
 
       # 3. Set up Python
       - name: Set up Python
@@ -50,7 +50,7 @@ jobs:
 
       # 6. Push PDFs to data repository
       - name: Push PDFs to data repository
-        working-directory: data
+        working-directory: Data
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
