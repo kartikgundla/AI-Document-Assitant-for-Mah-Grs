@@ -17,6 +17,7 @@ import hashlib
 import json
 import os
 import re
+import time
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any, Dict, Optional, Protocol, Sequence
@@ -24,7 +25,7 @@ from typing import Any, Dict, Optional, Protocol, Sequence
 from rag.prompts import SYSTEM_PROMPT, build_prompt
 
 __all__ = [
-    "LLM", "LLMError", "AnswerFormatError", "LLMAnswer", "GeminiLLM", "AnswerCache",
+    "LLM", "LLMError", "AnswerFormatError", "LLMAnswer", "GeminiLLM", "RetryingLLM", "AnswerCache",
     "parse_llm_json", "extract_json_object", "generate_answer", "build_llm_from_config",
 ]
 
@@ -84,14 +85,35 @@ class GeminiLLM:
             raise LLMError("Gemini returned an empty reply")
         return text
 
+class RetryingLLM:
+    """Wraps an LLM and waits + retries when the free tier says "too many requests" (429) or
+    "high demand" (503). Any other error is raised at once."""
 
+    _TRANSIENT = ("429", "503", "RESOURCE_EXHAUSTED", "UNAVAILABLE")
+
+    def __init__(self, inner: LLM, *, attempts: int = 4, base_wait: float = 20.0, max_wait: float = 90.0, sleep=time.sleep) -> None:
+        self.inner, self.attempts, self.base_wait, self.max_wait, self._sleep = inner, attempts, base_wait, max_wait, sleep
+
+    def generate(self, system: str, prompt: str) -> str:
+        for attempt in range(1, self.attempts + 1):
+            try:
+                return self.inner.generate(system, prompt)
+            except LLMError as exc:
+                msg = str(exc)
+                if attempt == self.attempts or not any(code in msg for code in self._TRANSIENT):
+                    raise
+                m = re.search(r"retry in ([\d.]+)s", msg)
+                wait = float(m.group(1)) + 1.0 if m else self.base_wait * attempt
+                self._sleep(min(wait, self.max_wait))
+        raise LLMError("unreachable")  # pragma: no cover
+        
 def build_llm_from_config() -> Optional[LLM]:
     """``GeminiLLM`` if an API key is configured, else ``None`` (the API then reports the problem)."""
     import config
 
     if not config.GEMINI_API_KEY:
         return None
-    return GeminiLLM(config.GEMINI_API_KEY, config.GEMINI_MODEL)
+    return RetryingLLM(GeminiLLM(config.GEMINI_API_KEY, config.GEMINI_MODEL))
 
 
 _FENCE_RE = re.compile(r"^```(?:json)?\s*|\s*```$", re.IGNORECASE)

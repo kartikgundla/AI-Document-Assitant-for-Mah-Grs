@@ -58,3 +58,12 @@ GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")  # check current free-tier names in AI Studio
 ALLOW_UNVERIFIED = os.getenv("GR_ALLOW_UNVERIFIED", "").lower() in {"1", "true", "yes"}  # debug only
 CORS_ORIGINS = [o.strip() for o in os.getenv("GR_CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(",") if o.strip()]
+
+
+
+
+# ---- retrieval options (rag/retrieve.py) - both OFF until evaluation shows they help -----------
+QUERY_TRANSLATE = os.getenv("GR_QUERY_TRANSLATE", "").lower() in {"1", "true", "yes"}  # extra Gemini call per question
+USE_RERANK = os.getenv("GR_USE_RERANK", "").lower() in {"1", "true", "yes"}            # cross-encoder, slower
+RERANK_MODEL = os.getenv("GR_RERANK_MODEL", "BAAI/bge-reranker-v2-m3")
+RERANK_CANDIDATES = int(os.getenv("GR_RERANK_CANDIDATES", "20"))    

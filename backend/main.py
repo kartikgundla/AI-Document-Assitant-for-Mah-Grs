@@ -37,7 +37,7 @@ async def lifespan(app: FastAPI):
     app.state.summaries = load_summaries()
     app.state.llm = build_llm_from_config()  # None when GEMINI_API_KEY is not set
     app.state.pipeline = AnswerPipeline(
-        Retriever.from_config(),
+        Retriever.from_config(llm=app.state.llm),   
         app.state.llm,
         app.state.pages,
         app.state.grs,
