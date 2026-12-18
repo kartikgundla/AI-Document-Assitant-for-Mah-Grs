@@ -1,0 +1,8 @@
+2026-12-18 13:08:37,014 WARNING no PDFs found in D:\AI_Powered_assistant\AI-Powered-Document-Assitant\data\pdfs
+2026-12-18 13:08:37,029 INFO dry run: 0 pending (0 shown), 0 unchanged
+2026-12-18 13:10:17,483 WARNING no PDFs found in D:\AI_Powered_assistant\AI-Powered-Document-Assitant\data\pdfs
+2026-12-18 13:10:17,507 INFO done: {'done': 0, 'review': 0, 'failed': 0, 'skipped': 0} | totals: {'grs': 0, 'ok': 0, 'review': 0, 'failed': 0, 'quarantined': 0, 'in_index': 0}
+2026-12-18 13:11:28,655 WARNING no PDFs found in D:\AI_Powered_assistant\AI-Powered-Document-Assitant\data\pdfs
+2026-12-18 13:11:28,662 INFO dry run: 0 pending (0 shown), 0 unchanged
+2026-12-18 13:17:08,322 WARNING no PDFs found in D:\AI_Powered_assistant\AI-Powered-Document-Assitant\data\pdfs
+2026-12-18 13:17:08,333 INFO done: {'done': 0, 'review': 0, 'failed': 0, 'skipped': 0} | totals: {'grs': 0, 'ok': 0, 'review': 0, 'failed': 0, 'quarantined': 0, 'in_index': 0}
