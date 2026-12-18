@@ -27,7 +27,7 @@ jobs:
       - name: Checkout data repository
         uses: actions/checkout@v4
         with:
-          repository: kartikgundla/data
+          repository: kartikgundla/Data
           token: ${{ secrets.DATA_REPO_TOKEN }}
           path: data
 

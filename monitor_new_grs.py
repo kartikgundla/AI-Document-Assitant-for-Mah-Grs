@@ -25,7 +25,7 @@ START_PAGE = 1
 END_PAGE = 5
 
 # Storage locations
-DATA_DIR = Path("../data")
+DATA_DIR = Path("../Data")
 PDF_DIR = DATA_DIR / "pdfs"
 
 MANIFEST_FILE = Path("download_manifest.csv")
