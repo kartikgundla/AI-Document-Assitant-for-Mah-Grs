@@ -38,6 +38,9 @@ CSV_FIELDS = [
     "local_path",
     "status"
 ]
+# Title and PDF link of every GR the website shows (the manifest does not keep them)
+METADATA_FILE = DATA_DIR / "gr_metadata.csv"
+METADATA_FIELDS = ["gr_id", "title", "pdf_url"]
 
 # Repository path convention
 REPOSITORY_FOLDER = (
@@ -593,6 +596,25 @@ def update_manifest(
         f"Manifest updated: {gr_id}"
     )
 
+# ==========================================================
+# SAVE METADATA
+# ==========================================================
+
+def save_metadata(record):
+    """Remember the title and PDF link of a GR, once."""
+    METADATA_FILE.parent.mkdir(parents=True, exist_ok=True)
+    known = set()
+    if METADATA_FILE.exists():
+        with open(METADATA_FILE, newline="", encoding="utf-8-sig") as f:
+            known = {row["gr_id"] for row in csv.DictReader(f)}
+    if record["gr_id"] in known:
+        return
+    is_new = not METADATA_FILE.exists() or METADATA_FILE.stat().st_size == 0
+    with open(METADATA_FILE, "a", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=METADATA_FIELDS, extrasaction="ignore")
+        if is_new:
+            writer.writeheader()
+        writer.writerow(record)
 
 # ==========================================================
 # PROCESS A SINGLE GR
@@ -604,6 +626,7 @@ def process_record(
 ):
 
     gr_id = record["gr_id"]
+    save_metadata(record)
 
     print(
         f"\nChecking GR: {gr_id}"
