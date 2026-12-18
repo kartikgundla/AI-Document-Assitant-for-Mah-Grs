@@ -51,7 +51,7 @@ def ocr_page(page, gr_id, number, lang=None):
     pix = page.get_pixmap(dpi=DPI)
     img = Image.frombytes("RGB", (pix.width, pix.height), pix.samples)
     img = img.convert("L").filter(ImageFilter.MedianFilter(MEDIAN_SIZE))
-    d = pytesseract.image_to_data(img, lang=LANG, config=TESS_CONFIG, output_type=Output.DICT)
+    d = pytesseract.image_to_data(img, lang=lang, config=TESS_CONFIG, output_type=Output.DICT)
 
     lines, words, confs = {}, [], []
     for i, raw in enumerate(d["text"]):
