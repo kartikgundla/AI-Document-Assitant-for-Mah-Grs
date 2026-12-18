@@ -9,6 +9,8 @@ from pathlib import Path
 from bs4 import BeautifulSoup
 from urllib.parse import urljoin
 
+import os
+from huggingface_hub import HfApi
 
 # ==========================================================
 # CONFIGURATION
@@ -19,6 +21,9 @@ URL = "https://gr.maharashtra.gov.in/1145/Government-Resolutions"
 DEPARTMENT = "उच्च व तंत्र शिक्षण विभाग"
 
 DEPARTMENT_SLUG = "Higher_and_Technical_Education_Department"
+
+# Hugging Face Dataset
+HF_REPO_ID = "Onkar1809/maharashtra-gr-dataset"
 
 # Select the pages you want to scan
 START_PAGE = 1
@@ -540,6 +545,46 @@ def download_pdf(record):
 
         return False, "failed"
 
+# ==========================================================
+# UPLOAD PDF TO HUGGING FACE
+# ==========================================================
+
+def upload_pdf_to_huggingface(record):
+
+    token = os.environ.get("HF_TOKEN")
+
+    if not token:
+        raise RuntimeError("HF_TOKEN is not configured.")
+
+    gr_id = record["gr_id"]
+
+    pdf_path = PDF_DIR / f"{gr_id}.pdf"
+
+    api = HfApi(token=token)
+
+    remote_path = f"pdfs/{gr_id}.pdf"
+
+    # Avoid uploading a PDF that already exists
+    if api.file_exists(
+        repo_id=HF_REPO_ID,
+        filename=remote_path,
+        repo_type="dataset"
+    ):
+
+        print(f"PDF already exists on Hugging Face: {gr_id}")
+        return True
+
+    api.upload_file(
+        path_or_fileobj=str(pdf_path),
+        path_in_repo=remote_path,
+        repo_id=HF_REPO_ID,
+        repo_type="dataset",
+        commit_message=f"Add new GR PDF: {gr_id}"
+    )
+
+    print(f"Uploaded to Hugging Face: {gr_id}")
+
+    return True
 
 # ==========================================================
 # UPDATE DOWNLOAD MANIFEST
@@ -641,21 +686,28 @@ def process_record(
 
         return "skipped"
 
-    # Download the new PDF
+    # Download the new PDF  
     success, status = download_pdf(record)
 
     if success:
 
-        # Update manifest only after successful PDF verification
-        update_manifest(
-            record,
-            status,
-            existing_records
-        )
+        try:
+            upload_pdf_to_huggingface(record)
 
-        return "downloaded"
+        except Exception as error:
 
-    return "failed"
+            print(f"Hugging Face upload failed: {gr_id} | {error}")
+
+            return "failed"
+
+    # Update manifest only after successful Hugging Face upload
+    update_manifest(
+        record,
+        status,
+        existing_records
+    )
+
+    return "downloaded"
 
 
 # ==========================================================
