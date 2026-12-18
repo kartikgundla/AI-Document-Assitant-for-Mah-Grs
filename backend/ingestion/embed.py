@@ -19,6 +19,7 @@ class E5Embedder:
         self.dim = self.model.get_embedding_dimension()
 
     def _encode(self, texts, prefix):
+        
         vecs = self.model.encode([prefix + t for t in texts], batch_size=EMBED_BATCH_SIZE,
                                  normalize_embeddings=True, show_progress_bar=len(texts) > 64)
         return np.asarray(vecs, dtype="float32")
