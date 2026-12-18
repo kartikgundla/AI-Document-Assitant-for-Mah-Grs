@@ -4,9 +4,13 @@
 
 Start-up loads everything once (GR register, cleaned pages, FAISS index, embedding model),
 which takes a few seconds; after that every request is fast.
+
+``load_state(app)`` is that loading step. It also runs again on POST /admin/reload, so new GRs
+become searchable without restarting the server (see routes/admin.py).
 """
 
 import json
+import threading
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -18,7 +22,7 @@ from gr_store import GrStore
 from rag.answer import AnswerCache, build_llm_from_config
 from rag.pipeline import AnswerPipeline
 from rag.retrieve import Retriever
-from routes import ask, grs, summarize
+from routes import admin, ask, grs, summarize
 from verification.highlight import PageStore
 
 
@@ -41,12 +45,56 @@ async def lifespan(app: FastAPI):
         app.state.llm,
         app.state.pages,
         app.state.grs,
+def load_state(app: FastAPI) -> dict:
+    """Load everything the API serves from disk and put it on ``app.state``.
+
+    Everything is built into local variables FIRST and only put on ``app.state`` at the very end.
+    If any step fails (a half-written file, a corrupt index) an exception is raised and the old
+    data keeps serving, so a bad reload can never leave the server broken.
+    """
+    grs_store = GrStore.from_config()
+    pages = PageStore.from_config()
+    summaries = load_summaries()
+    llm = build_llm_from_config()  # None when GEMINI_API_KEY is not set
+
+    old = getattr(app.state, "retriever", None)
+    if old is not None:
+        # Re-read the index from disk but keep the embedding model that is already in memory
+        # (loading it again takes seconds and about 1 GB of RAM).
+        from ingestion.build_index import Index
+        retriever = Retriever(Index(), old.embedder)
+    else:
+        retriever = Retriever.from_config()
+
+    pipeline = AnswerPipeline(
+        retriever,
+        llm,
+        pages,
+        grs_store,
         top_k=config.TOP_K,
         min_dense_score=config.MIN_DENSE_SCORE,
         min_quote_chars=config.MIN_QUOTE_CHARS,
         allow_unverified=config.ALLOW_UNVERIFIED,
         cache=AnswerCache(config.CACHE_DIR, config.GEMINI_MODEL),
     )
+
+    # ---- everything loaded: swap it in
+    app.state.grs = grs_store
+    app.state.pages = pages
+    app.state.summaries = summaries
+    app.state.llm = llm
+    app.state.retriever = retriever
+    app.state.pipeline = pipeline
+    return {"grs": len(grs_store.records), "pages": len(pages)}
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    app.state.load_state = lambda: load_state(app)   # routes/admin.py calls this
+    app.state.reload_lock = threading.Lock()
+    app.state.ingest_lock = threading.Lock()
+    app.state.ingest = admin.new_ingest_state()
+    load_state(app)
     yield
 
 
@@ -55,11 +103,12 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=config.CORS_ORIGINS,
     allow_methods=["GET", "POST"],
-    allow_headers=["*"],
+    allow_headers=["*"],          # includes X-Admin-Key
 )
 app.include_router(ask.router)
 app.include_router(grs.router)
 app.include_router(summarize.router)
+app.include_router(admin.router)
 
 
 @app.get("/health")

@@ -67,3 +67,5 @@ QUERY_TRANSLATE = os.getenv("GR_QUERY_TRANSLATE", "").lower() in {"1", "true", "
 USE_RERANK = os.getenv("GR_USE_RERANK", "").lower() in {"1", "true", "yes"}            # cross-encoder, slower
 RERANK_MODEL = os.getenv("GR_RERANK_MODEL", "BAAI/bge-reranker-v2-m3")
 RERANK_CANDIDATES = int(os.getenv("GR_RERANK_CANDIDATES", "20"))    
+ADMIN_KEY = os.getenv("GR_ADMIN_KEY", "")   # secret for POST /admin/reload and /ingest; empty = those routes are off
+CORS_ORIGINS = [o.strip() for o in os.getenv("GR_CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(",") if o.strip()]
