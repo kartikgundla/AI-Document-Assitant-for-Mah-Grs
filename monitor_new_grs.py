@@ -27,7 +27,7 @@ HF_REPO_ID = "Onkar1809/maharashtra-gr-dataset"
 
 # Select the pages you want to scan
 START_PAGE = 1
-END_PAGE = 5
+END_PAGE = 100
 
 # Storage locations
 DATA_DIR = Path("../Data")
