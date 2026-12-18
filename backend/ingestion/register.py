@@ -1,7 +1,8 @@
 """Writes data/gr_register.json, the list of every GR the app knows about.
 
-    from ingestion.register import add_or_update
+    from ingestion.register import add_or_update, add_or_update_many
     add_or_update("202401011234567890", {"num_pages": 6, "language": "mr"})
+    add_or_update_many([(gr_id, {"department": "..."}), ...], create=False)
 
 Why this file exists
     The pipeline (pipeline.py) calls add_or_update() for every GR that passes the quality
@@ -26,11 +27,11 @@ import re
 import time
 from datetime import datetime
 from pathlib import Path
-from typing import Optional
+from typing import Iterable, Optional, Tuple
 
 import config
 
-__all__ = ["add_or_update"]
+__all__ = ["add_or_update", "add_or_update_many"]
 
 _ID_RE = re.compile(r"^\d{10,24}$")          # same rule as gr_store.py
 _SET_ONCE = ("gr_date", "language", "pdf_path")
@@ -79,28 +80,8 @@ def _read(path: Path):
     return data.get("grs", []), True
 
 
-def add_or_update(gr_id: str, meta: Optional[dict] = None, path=None) -> dict:
-    """Add this GR to the register, or update it if it is already there. Returns its record.
-
-    gr_id : the id (also the PDF's file name without .pdf)
-    meta  : any of gr_number, gr_date, department, subject, language, num_pages,
-            pdf_path, source_url. Missing or empty values are ignored.
-    path  : which register file to use. Default is config.REGISTER_FILE;
-            tests pass a temp file here.
-    """
-    gr_id = str(gr_id)
-    if not _ID_RE.match(gr_id):
-        raise ValueError(f"not a GR id: {gr_id!r}")
-    path = Path(path) if path else Path(config.REGISTER_FILE)
-    meta = meta or {}
-
-    records, wrapped = _read(path)
-    rec = next((r for r in records if str(r.get("gr_id")) == gr_id), None)
-    is_new = rec is None
-    if is_new:
-        rec = {"gr_id": gr_id}
-        records.append(rec)
-
+def _merge(rec: dict, gr_id: str, meta: dict) -> None:
+    """Copy `meta` into one record following the rules in the module docstring."""
     for key, value in meta.items():
         if key == "gr_id" or value is None or value == "":
             continue
@@ -120,6 +101,69 @@ def add_or_update(gr_id: str, meta: Optional[dict] = None, path=None) -> dict:
     rec.clear()
     rec.update(ordered)
 
+
+def add_or_update(gr_id: str, meta: Optional[dict] = None, path=None) -> dict:
+    """Add this GR to the register, or update it if it is already there. Returns its record.
+
+    gr_id : the id (also the PDF's file name without .pdf)
+    meta  : any of gr_number, gr_date, department, subject, language, num_pages,
+            pdf_path, source_url. Missing or empty values are ignored.
+    path  : which register file to use. Default is config.REGISTER_FILE;
+            tests pass a temp file here.
+    """
+    gr_id = str(gr_id)
+    if not _ID_RE.match(gr_id):
+        raise ValueError(f"not a GR id: {gr_id!r}")
+    path = Path(path) if path else Path(config.REGISTER_FILE)
+
+    records, wrapped = _read(path)
+    rec = next((r for r in records if str(r.get("gr_id")) == gr_id), None)
+    if rec is None:
+        rec = {"gr_id": gr_id}
+        records.append(rec)
+    _merge(rec, gr_id, meta or {})
+
     records.sort(key=lambda r: str(r.get("gr_id")))
     _write_atomic(path, {"grs": records} if wrapped else records)
     return rec
+
+
+def add_or_update_many(items: Iterable[Tuple[str, dict]], path=None, create: bool = True) -> dict:
+    """Same as add_or_update, for many GRs with ONE read and ONE write.
+
+    Calling add_or_update 5000 times would rewrite the whole file 5000 times.
+
+    items  : (gr_id, meta) pairs
+    create : False = only update GRs that are already in the register, never add new ones
+             (use this when filling in metadata, so GRs that were never extracted do not
+             appear in the app)
+    Returns {"added": n, "updated": n, "skipped": [ids that are bad, or not in the register]}.
+    """
+    path = Path(path) if path else Path(config.REGISTER_FILE)
+    records, wrapped = _read(path)
+    by_id = {str(r.get("gr_id")): r for r in records}
+    added = updated = 0
+    skipped = []
+
+    for gr_id, meta in items:
+        gr_id = str(gr_id)
+        if not _ID_RE.match(gr_id):
+            skipped.append(gr_id)
+            continue
+        rec = by_id.get(gr_id)
+        if rec is None:
+            if not create:
+                skipped.append(gr_id)
+                continue
+            rec = {"gr_id": gr_id}
+            records.append(rec)
+            by_id[gr_id] = rec
+            added += 1
+        else:
+            updated += 1
+        _merge(rec, gr_id, meta or {})
+
+    if added or updated:
+        records.sort(key=lambda r: str(r.get("gr_id")))
+        _write_atomic(path, {"grs": records} if wrapped else records)
+    return {"added": added, "updated": updated, "skipped": skipped}
