@@ -26,8 +26,8 @@ DEPARTMENT_SLUG = "Higher_and_Technical_Education_Department"
 HF_REPO_ID = "Onkar1809/maharashtra-gr-dataset"
 
 # Select the pages you want to scan
-START_PAGE = 1
-END_PAGE = 100
+START_PAGE = 101
+END_PAGE = 700
 
 # Storage locations
 DATA_DIR = Path("../Data")
