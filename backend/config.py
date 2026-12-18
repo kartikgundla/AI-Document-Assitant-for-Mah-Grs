@@ -57,4 +57,5 @@ MIN_QUOTE_CHARS = int(os.getenv("GR_MIN_QUOTE_CHARS", "8"))  # shorter quotes ar
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")  # check current free-tier names in AI Studio
 ALLOW_UNVERIFIED = os.getenv("GR_ALLOW_UNVERIFIED", "").lower() in {"1", "true", "yes"}  # debug only
+ADMIN_KEY = os.getenv("GR_ADMIN_KEY", "")   # secret for POST /admin/reload and /ingest; empty = those routes are off
 CORS_ORIGINS = [o.strip() for o in os.getenv("GR_CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(",") if o.strip()]
