@@ -1,0 +1,135 @@
+name: Daily GR Ingest
+
+on:
+  # runs right after Onkar's monitor finishes
+  workflow_run:
+    workflows: ["Maharashtra GR Monitoring"]
+    types: [completed]
+  # or by hand: Actions tab -> Daily GR Ingest -> Run workflow
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "Process at most this many pending PDFs (0 = all of them)"
+        default: "50"
+
+concurrency:
+  group: gr-ingest            # two ingest runs must never overlap
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  ingest:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    env:
+      GH_TOKEN: ${{ secrets.DATA_REPO_TOKEN }}
+      DATA_REPO: kartikgundla/Data
+      LIMIT: ${{ github.event.inputs.limit || '50' }}
+
+    steps:
+      # 1. the code
+      - name: Checkout code repository
+        uses: actions/checkout@v4
+
+      # 2. the data repo, inside the code folder as "data" (where config.py expects it)
+      - name: Checkout data repository
+        uses: actions/checkout@v4
+        with:
+          repository: kartikgundla/Data
+          token: ${{ secrets.DATA_REPO_TOKEN }}
+          path: data
+
+      # 3. Python 3.12, with pip's download cache
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      # 4. Tesseract with Marathi and English
+      - name: Install Tesseract
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y tesseract-ocr tesseract-ocr-mar tesseract-ocr-eng
+          tesseract --list-langs
+          tesseract --list-langs | grep -qx mar
+
+      # 5. packages (CPU-only torch first, so pip does not download the huge GPU build)
+      - name: Install Python packages
+        run: |
+          python -m pip install --upgrade pip
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -r backend/requirements.txt
+
+      # 6. keep the embedding model between runs
+      - name: Cache the embedding model
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-multilingual-e5-base-v1
+
+      # 7. results of the previous runs (pages, register, state, index, embedding cache)
+      - name: Restore previous results
+        run: |
+          if gh release view ingest-latest --repo "$DATA_REPO" >/dev/null 2>&1; then
+            # the release exists, so a failed download must stop the job (never start "fresh" by mistake)
+            gh release download ingest-latest --repo "$DATA_REPO" --pattern ingest-data.tar.gz --dir /tmp
+            tar -xzf /tmp/ingest-data.tar.gz -C data
+            echo "Restored previous results"
+          else
+            echo "First run: no previous results yet"
+          fi
+
+      # 8. Mahi's pipeline
+      - name: Run the ingest pipeline
+        id: ingest
+        working-directory: backend
+        run: |
+          ARGS=""
+          if [ "$LIMIT" != "0" ]; then ARGS="--limit $LIMIT"; fi
+          python -m ingestion.pipeline run $ARGS
+
+      # 9. department / subject / source_url into the register
+      - name: Fill register metadata
+        if: steps.ingest.outcome == 'success'
+        working-directory: backend
+        run: python -m ingestion.fill_metadata
+
+      # 10. a short report on the run page
+      - name: Summary
+        if: always()
+        run: |
+          python - <<'EOF' >> "$GITHUB_STEP_SUMMARY"
+          import json, pathlib
+          p = pathlib.Path("data/ingest_report.json")
+          if p.exists():
+              t = json.loads(p.read_text(encoding="utf-8"))["totals"]
+              print("### Ingest report")
+              print(f"ok {t['ok']} | review {t['review']} | failed {t['failed']} | quarantined {t['quarantined']} | in index {t['in_index']}")
+              if t["needs_attention"]:
+                  print()
+                  print("Needs attention: " + ", ".join(t["needs_attention"][:30]))
+          else:
+              print("No ingest_report.json was written.")
+          EOF
+
+      # 11. save everything for the next run and for the server
+      - name: Save results
+        if: always() && (steps.ingest.outcome == 'success' || steps.ingest.outcome == 'failure')
+        run: |
+          cd data
+          items=()
+          for p in pages index embed_cache gr_register.json state.json ingest_report.json; do
+            if [ -e "$p" ]; then items+=("$p"); fi
+          done
+          tar -czf /tmp/ingest-data.tar.gz "${items[@]}"
+          ls -lh /tmp/ingest-data.tar.gz
+          gh release view ingest-latest --repo "$DATA_REPO" >/dev/null 2>&1 || \
+            gh release create ingest-latest --repo "$DATA_REPO" \
+              --title "Latest ingest results" \
+              --notes "Overwritten by the Daily GR Ingest workflow. Do not edit by hand."
+          gh release upload ingest-latest /tmp/ingest-data.tar.gz --repo "$DATA_REPO" --clobber
