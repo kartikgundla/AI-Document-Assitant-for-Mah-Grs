@@ -44,7 +44,7 @@ CSV_FIELDS = [
     "status"
 ]
 # Title and PDF link of every GR the website shows (the manifest does not keep them)
-METADATA_FILE = DATA_DIR / "gr_metadata.csv"
+METADATA_FILE = Path("gr_metadata.csv")      # was DATA_DIR / "gr_metadata.csv"
 METADATA_FIELDS = ["gr_id", "title", "pdf_url"]
 
 # Repository path convention
@@ -687,18 +687,28 @@ def process_record(
         return "skipped"
 
     # Download the new PDF  
+    # success, status = download_pdf(record)
+
+    # if success:
+
+    #     try:
+    #         upload_pdf_to_huggingface(record)
+
+    #     except Exception as error:
+
+    #         print(f"Hugging Face upload failed: {gr_id} | {error}")
+
+    #         return "failed"
+        
     success, status = download_pdf(record)
+    if not success:
+        return "failed"          # not written to the manifest, so tomorrow's run tries again
 
-    if success:
-
-        try:
-            upload_pdf_to_huggingface(record)
-
-        except Exception as error:
-
-            print(f"Hugging Face upload failed: {gr_id} | {error}")
-
-            return "failed"
+    try:
+        upload_pdf_to_huggingface(record)
+    except Exception as error:
+        print(f"Hugging Face upload failed: {gr_id} | {error}")
+        return "failed"
 
     # Update manifest only after successful Hugging Face upload
     update_manifest(

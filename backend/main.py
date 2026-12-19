@@ -34,17 +34,6 @@ def load_summaries() -> dict:
     return {str(s["gr_id"]): s for s in json.loads(path.read_text(encoding="utf-8"))}
 
 
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    app.state.grs = GrStore.from_config()
-    app.state.pages = PageStore.from_config()
-    app.state.summaries = load_summaries()
-    app.state.llm = build_llm_from_config()  # None when GEMINI_API_KEY is not set
-    app.state.pipeline = AnswerPipeline(
-        Retriever.from_config(llm=app.state.llm),   
-        app.state.llm,
-        app.state.pages,
-        app.state.grs,
 def load_state(app: FastAPI) -> dict:
     """Load everything the API serves from disk and put it on ``app.state``.
 
@@ -60,11 +49,18 @@ def load_state(app: FastAPI) -> dict:
     old = getattr(app.state, "retriever", None)
     if old is not None:
         # Re-read the index from disk but keep the embedding model that is already in memory
-        # (loading it again takes seconds and about 1 GB of RAM).
+        # (loading it again takes seconds and about 1 GB of RAM). Keep the translation and
+        # rerank settings too, otherwise a reload would silently switch them off.
         from ingestion.build_index import Index
-        retriever = Retriever(Index(), old.embedder)
+        retriever = Retriever(
+            Index(),
+            old.embedder,
+            expander=old.expander,
+            reranker=old.reranker,
+            rerank_candidates=old.rerank_candidates,
+        )
     else:
-        retriever = Retriever.from_config()
+        retriever = Retriever.from_config(llm=llm)
 
     pipeline = AnswerPipeline(
         retriever,
