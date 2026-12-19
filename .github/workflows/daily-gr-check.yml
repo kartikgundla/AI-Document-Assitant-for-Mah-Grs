@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
 
   schedule:
-    - cron: "10 10 * * *"
+    - cron: "30 0 * * *"
 
 permissions:
   contents: write
@@ -23,45 +23,26 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
           path: code
 
-      # 2. Checkout separate data repository
-      - name: Checkout data repository
-        uses: actions/checkout@v4
-        with:
-          repository: kartikgundla/Data
-          token: ${{ secrets.DATA_REPO_TOKEN }}
-          path: Data
-
-      # 3. Set up Python
+      # 2. Set up Python
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      # 4. Install dependencies
+      # 3. Install dependencies
       - name: Install dependencies
         run: |
-          pip install requests beautifulsoup4 pandas
+          pip install requests beautifulsoup4 pandas huggingface_hub
 
-      # 5. Run monitoring script
-      - name: Monitor and download new GRs
+      # 4. Run monitoring and upload PDFs to Hugging Face
+      - name: Monitor and upload new GRs
         working-directory: code
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
           python monitor_new_grs.py
 
-      # 6. Push PDFs to data repository
-      - name: Push PDFs to data repository
-        working-directory: Data
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
-          git add pdfs/
-          git diff --cached --quiet || (
-            git commit -m "Add new GR PDFs" &&
-            git push
-          )
-
-      # 7. Push manifest to code repository
+      # 5. Push updated manifest to code repository
       - name: Push manifest to code repository
         working-directory: code
         run: |
