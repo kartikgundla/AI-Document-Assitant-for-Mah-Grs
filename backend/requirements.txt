@@ -19,3 +19,5 @@ Pillow
 # --- tests ---
 pytest
 httpx
+
+huggingface_hub

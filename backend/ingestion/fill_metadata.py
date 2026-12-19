@@ -54,7 +54,9 @@ def fill(manifest=None, metadata=None, register=None, dry_run: bool = False) -> 
         manifest = next((p for p in (config.DATA_DIR / "download_manifest.csv",
                                      config.ROOT / "download_manifest.csv") if p.is_file()),
                         config.DATA_DIR / "download_manifest.csv")
-    metadata = Path(metadata) if metadata else config.DATA_DIR / "gr_metadata.csv"
+    metadata = Path(metadata) if metadata else next(
+        (p for p in (config.ROOT / "gr_metadata.csv", config.DATA_DIR / "gr_metadata.csv") if p.is_file()),
+        config.DATA_DIR / "gr_metadata.csv")
     register = Path(register) if register else Path(config.REGISTER_FILE)
     if not manifest.is_file() and not metadata.is_file():
         raise FileNotFoundError(f"neither {manifest} nor {metadata} exists")
