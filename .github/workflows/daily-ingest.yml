@@ -1,7 +1,7 @@
 name: Daily GR Ingest
 
 on:
-  # runs right after Onkar's monitor finishes
+  # runs right after the monitor workflow finishes
   workflow_run:
     workflows: ["Maharashtra GR Monitoring"]
     types: [completed]
@@ -17,7 +17,7 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: read
+  contents: write             # needed to publish the results as a release
 
 jobs:
   ingest:
@@ -25,24 +25,17 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 330
     env:
-      GH_TOKEN: ${{ secrets.DATA_REPO_TOKEN }}
-      DATA_REPO: kartikgundla/Data
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      HF_DATASET: Onkar1809/maharashtra-gr-dataset
       LIMIT: ${{ github.event.inputs.limit || '50' }}
 
     steps:
-      # 1. the code
+      # 1. the code (and download_manifest.csv, which the monitor keeps up to date)
       - name: Checkout code repository
         uses: actions/checkout@v4
 
-      # 2. the data repo, inside the code folder as "data" (where config.py expects it)
-      - name: Checkout data repository
-        uses: actions/checkout@v4
-        with:
-          repository: kartikgundla/Data
-          token: ${{ secrets.DATA_REPO_TOKEN }}
-          path: data
-
-      # 3. Python 3.12, with pip's download cache
+      # 2. Python 3.12, with pip's download cache
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -50,7 +43,7 @@ jobs:
           cache: pip
           cache-dependency-path: backend/requirements.txt
 
-      # 4. Tesseract with Marathi and English
+      # 3. Tesseract with Marathi and English
       - name: Install Tesseract
         run: |
           sudo apt-get update
@@ -58,31 +51,49 @@ jobs:
           tesseract --list-langs
           tesseract --list-langs | grep -qx mar
 
-      # 5. packages (CPU-only torch first, so pip does not download the huge GPU build)
+      # 4. packages (CPU-only torch first, so pip does not download the huge GPU build)
       - name: Install Python packages
         run: |
           python -m pip install --upgrade pip
           pip install torch --index-url https://download.pytorch.org/whl/cpu
           pip install -r backend/requirements.txt
 
-      # 6. keep the embedding model between runs
+      # 5. keep the embedding model between runs
       - name: Cache the embedding model
         uses: actions/cache@v4
         with:
           path: ~/.cache/huggingface
           key: hf-multilingual-e5-base-v1
 
-      # 7. results of the previous runs (pages, register, state, index, embedding cache)
+      # 6. results of the previous runs (pages, register, state, index, embedding cache)
       - name: Restore previous results
         run: |
-          if gh release view ingest-latest --repo "$DATA_REPO" >/dev/null 2>&1; then
+          mkdir -p data
+          if gh release view ingest-latest --repo "$REPO" >/dev/null 2>&1; then
             # the release exists, so a failed download must stop the job (never start "fresh" by mistake)
-            gh release download ingest-latest --repo "$DATA_REPO" --pattern ingest-data.tar.gz --dir /tmp
+            gh release download ingest-latest --repo "$REPO" --pattern ingest-data.tar.gz --dir /tmp
             tar -xzf /tmp/ingest-data.tar.gz -C data
             echo "Restored previous results"
           else
             echo "First run: no previous results yet"
           fi
+
+      # 7. the PDFs, from the Hugging Face dataset the monitor uploads to (into data/pdfs)
+      - name: Download PDFs from Hugging Face
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          python - <<'EOF'
+          import os
+          from huggingface_hub import snapshot_download
+          snapshot_download(
+              repo_id=os.environ["HF_DATASET"],
+              repo_type="dataset",
+              allow_patterns=["pdfs/*.pdf"],
+              local_dir="data",
+          )
+          EOF
+          echo "PDFs available: $(ls data/pdfs | wc -l)"
 
       # 8. Mahi's pipeline
       - name: Run the ingest pipeline
@@ -128,8 +139,8 @@ jobs:
           done
           tar -czf /tmp/ingest-data.tar.gz "${items[@]}"
           ls -lh /tmp/ingest-data.tar.gz
-          gh release view ingest-latest --repo "$DATA_REPO" >/dev/null 2>&1 || \
-            gh release create ingest-latest --repo "$DATA_REPO" \
+          gh release view ingest-latest --repo "$REPO" >/dev/null 2>&1 || \
+            gh release create ingest-latest --repo "$REPO" \
               --title "Latest ingest results" \
               --notes "Overwritten by the Daily GR Ingest workflow. Do not edit by hand."
-          gh release upload ingest-latest /tmp/ingest-data.tar.gz --repo "$DATA_REPO" --clobber
+          gh release upload ingest-latest /tmp/ingest-data.tar.gz --repo "$REPO" --clobber
