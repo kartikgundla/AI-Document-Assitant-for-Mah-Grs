@@ -79,21 +79,25 @@ jobs:
           fi
 
       # 7. the PDFs, from the Hugging Face dataset the monitor uploads to (into data/pdfs)
-      - name: Download PDFs from Hugging Face
+      - name: Download new PDFs from Hugging Face
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
           python - <<'EOF'
-          import os
-          from huggingface_hub import snapshot_download
-          snapshot_download(
-              repo_id=os.environ["HF_DATASET"],
-              repo_type="dataset",
-              allow_patterns=["pdfs/*.pdf"],
-              local_dir="data",
-          )
+          import os, json, pathlib
+          from huggingface_hub import HfApi, hf_hub_download
+          repo, tok = os.environ["HF_DATASET"], os.environ.get("HF_TOKEN")
+          st = pathlib.Path("data/state.json")
+          known = set(json.loads(st.read_text())["grs"]) if st.exists() else set()
+          files = sorted(f for f in HfApi(token=tok).list_repo_files(repo, repo_type="dataset")
+                         if f.startswith("pdfs/") and f.endswith(".pdf"))
+          todo = [f for f in files if pathlib.Path(f).stem not in known]
+          limit = int(os.environ.get("LIMIT") or 0)
+          if limit: todo = todo[:limit]
+          for f in todo:
+              hf_hub_download(repo, f, repo_type="dataset", local_dir="data", token=tok)
+          print(f"{len(todo)} new PDFs downloaded, {len(known)} already processed")
           EOF
-          echo "PDFs available: $(ls data/pdfs | wc -l)"
 
       # 8. Mahi's pipeline
       - name: Run the ingest pipeline
@@ -134,7 +138,7 @@ jobs:
         run: |
           cd data
           items=()
-          for p in pages index embed_cache gr_register.json state.json ingest_report.json; do
+          for p in pages index embed_cache gr_register.json state.json ingest_report.json summaries.json; do
             if [ -e "$p" ]; then items+=("$p"); fi
           done
           tar -czf /tmp/ingest-data.tar.gz "${items[@]}"

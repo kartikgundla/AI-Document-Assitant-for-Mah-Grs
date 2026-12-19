@@ -541,6 +541,12 @@ def _run(paths: _Paths, limit, retry_failed, dry_run, min_conf, embedder, t0, st
             except Exception as ex:
                 log.error("%s: could not restore register entry: %s", gid, ex)
 
+    try:
+        from ingestion.fill_metadata import fill
+        fill(register=paths.register)
+    except Exception as e:                 # missing CSVs must never stop an ingest
+        log.warning("metadata fill skipped: %s", e)
+
     # ---- 4. build_all, once
     raw_ids = sorted(p.stem for p in paths.raw.glob("*.json")) if paths.raw.is_dir() else []
     build = None
