@@ -83,5 +83,29 @@ Shared: testing across areas, integration, documentation and the final demo (eve
 7. If a key is committed by mistake, create a new key right away. Deleting the file is not enough.
 8. **Workflow files (`.github/workflows/`) run from `main` on a schedule, so a broken one fails every day.** Test a workflow change with "Run workflow" on your branch before merging it.
 
-## 7. Out of scope
+## 7. Definition of done (for any task)
+- It runs on a fresh clone using the README steps.
+- It follows docs/data-format.md.
+- It has at least one test in tests/, or a short note on how you checked it.
+- It handles empty, missing or bad input without crashing.
+- The pull request is reviewed and merged.
+
+## 8. One-month plan
+
+| Week | Goal |
+|---|---|
+| 1 | Learn the new tools by building one GR end to end, even if rough: PDF to pages, index, question, answer with a page. Test Marathi OCR and the embedding model early. Person 1 has 5 to 10 extracted GRs ready for the team. |
+| 2 | Download about 50 GRs, run the full ingestion, build the real index, start the real UI. |
+| 3 | Verification, highlighting, summaries, `/ask` connected end to end. Write the 30+ test questions. |
+| 4 | Evaluation counts, fixes, testing with people outside the team, documentation and demo. |
+
+## 9. Weekly checkpoint
+Once a week, everyone meets and runs one question from start to finish. Each person says what is done, what is blocked, and what they need from someone else. Fix blockers the same week.
+
+## 10. If you are stuck
+1. Check `docs/` and this file.
+2. Ask in the team chat with the error message and what you tried.
+3. If a task is taking more than two days longer than expected, tell the team so the work can be rebalanced.
+
+## 11. Out of scope
 Training an LLM from scratch, other departments (for now), legal advice, and user uploads (optional, only if time remains).
