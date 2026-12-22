@@ -22,9 +22,8 @@ from gr_store import GrStore
 from rag.answer import AnswerCache, build_llm_from_config
 from rag.pipeline import AnswerPipeline
 from rag.retrieve import Retriever
-from routes import admin, ask, grs, summarize
+from routes import admin, ask, grs, search, summarize
 from verification.highlight import PageStore
-
 
 def load_summaries() -> dict:
     """``data/summaries.json`` (a list of {gr_id, points}) as {gr_id: entry}; empty if not built yet."""
@@ -115,3 +114,7 @@ def health():
         "pages": len(app.state.pages),
         "llm_configured": app.state.llm is not None,
     }
+
+
+app.include_router(grs.router)
+app.include_router(search.router)                      

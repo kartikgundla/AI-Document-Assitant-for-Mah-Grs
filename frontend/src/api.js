@@ -68,6 +68,22 @@ export async function searchGrs({ query = '', department = 'All departments', ye
   }
 }
 
+/** GET /search : GRs whose text matches, with the page and a snippet */
+export async function searchGrContent({ query, department = 'All departments', year = 'Year', language = 'all', translate = false }) {
+  const params = new URLSearchParams({ query: query.trim() });
+  if (department !== 'All departments') params.set('department', department);
+  if (year !== 'Year') params.set('year', year);
+  if (language !== 'all') params.set('language', language);
+  if (translate) params.set('translate', 'true');
+  try {
+    const items = await getJson(`/search?${params.toString()}`);
+    return items.map(normalizeGr);
+  } catch (err) {
+    console.error('searchGrContent failed:', err);
+    return [];
+  }
+}
+
 /** GET /grs/{id} */
 export async function getGrById(grId) {
   try {
