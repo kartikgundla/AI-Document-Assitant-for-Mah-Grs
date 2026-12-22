@@ -5,7 +5,7 @@
 import { useEffect, useState } from 'react';
 import { ChevronDown, HelpCircle, Search, X } from 'lucide-react';
 import { LANGUAGES } from '../data/mockGrs';
-import { getFilterOptions, searchGrs } from '../api';
+import { getFilterOptions, searchGrContent, searchGrs } from '../api';
 import { t } from '../i18n';
 import BrandMark from '../components/BrandMark';
 
@@ -21,6 +21,31 @@ export default function HomePage({ lang, recentGrIds, onOpenGr }) {
   useEffect(() => {
     getFilterOptions().then(setOptions).catch(() => { });
   }, []);
+  const [content, setContent] = useState({ key: '', items: [] });
+  // results belong to one query + filter combination; anything else is stale
+  const searchKey = JSON.stringify([query.trim(), department, year, language]);
+  const contentMatches = content.key === searchKey ? content.items : [];
+  // search inside GR text while typing, after a short pause
+  useEffect(() => {
+    if (!query.trim()) return;
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      searchGrContent({ query, department, year, language }).then((items) => {
+        // don't overwrite translated results from Enter with untranslated ones
+        if (!cancelled) {
+          setContent((prev) => (prev.key === searchKey && prev.translated ? prev : { key: searchKey, items }));
+        }
+      });
+    }, 400);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [query, department, year, language, searchKey]);
+
+  // show 10 content matches at first; start again at 10 for every new search
+  const [more, setMore] = useState({ key: '', count: 10 });
+  const visibleCount = more.key === searchKey ? more.count : 10;
   const [showHelp, setShowHelp] = useState(false);
 
   const hasActiveFilters =
@@ -53,6 +78,10 @@ export default function HomePage({ lang, recentGrIds, onOpenGr }) {
   const handleSubmit = (e) => {
     e.preventDefault();
     searchGrs({ query, department, year, language }).then(setResults);
+    if (query.trim()) {
+      searchGrContent({ query, department, year, language, translate: true })
+        .then((items) => setContent({ key: searchKey, items, translated: true }));
+    }
   };
 
   const handleResetFilters = () => {
@@ -70,6 +99,12 @@ export default function HomePage({ lang, recentGrIds, onOpenGr }) {
         .map((id) => results.find((gr) => gr.gr_id === id))
         .filter(Boolean)
       : results;
+
+  // don't repeat GRs already listed as title matches
+  const textOnly = contentMatches.filter((m) => !displayedGrs.some((g) => g.gr_id === m.gr_id));
+
+  const wordMatches = textOnly.filter((m) => m.match_type === 'words');
+  const related = textOnly.filter((m) => m.match_type === 'meaning');
 
   const sectionTitle = hasActiveFilters
     ? `${t(lang, 'matchingGrs')} (${displayedGrs.length})`
@@ -204,7 +239,7 @@ export default function HomePage({ lang, recentGrIds, onOpenGr }) {
             )}
           </div>
 
-          {displayedGrs.length === 0 ? (
+          {displayedGrs.length === 0 && textOnly.length > 0 ? null : displayedGrs.length === 0 ? (
             <div className="empty-state-card">
               <svg
                 width="48"
@@ -280,6 +315,56 @@ export default function HomePage({ lang, recentGrIds, onOpenGr }) {
             </div>
           )}
         </section>
+
+        {wordMatches.length > 0 && (
+          <section className="cards-section">
+            <div className="cards-section-header">
+              <h2 className="cards-section-title">
+                {lang === 'mr' ? 'तुमचे शब्द असलेले जीआर' : 'Contains your words'}
+              </h2>
+            </div>
+            <div className="gr-cards-grid">
+              {wordMatches.slice(0, visibleCount).map((gr) => (
+                <button key={gr.gr_id} type="button" className="gr-card" onClick={() => onOpenGr(gr.gr_id)}>
+                  <h3 className="gr-card-title">{gr.short_title}</h3>
+                  <p className="gr-card-subject">…{gr.snippet}…</p>
+                  <div className="gr-card-meta tabular-nums">
+                    {t(lang, 'grNoPrefix')} {gr.gr_number} · p. {gr.match_page}
+                  </div>
+                </button>
+              ))}
+            </div>
+            {wordMatches.length > visibleCount && (
+              <button
+                type="button"
+                className="text-link-btn"
+                onClick={() => setMore({ key: searchKey, count: visibleCount + 10 })}
+              >
+                {lang === 'mr' ? 'आणखी दाखवा' : 'Show more'} 
+              </button>
+            )}
+          </section>
+        )}
+        {related.length > 0 && (
+          <section className="cards-section">
+            <div className="cards-section-header">
+              <h2 className="cards-section-title">
+                {lang === 'mr' ? 'अर्थाने संबंधित' : 'Related by meaning'}
+              </h2>
+            </div>
+            <div className="gr-cards-grid">
+              {related.map((gr) => (
+                <button key={gr.gr_id} type="button" className="gr-card" onClick={() => onOpenGr(gr.gr_id)}>
+                  <h3 className="gr-card-title">{gr.short_title}</h3>
+                  <p className="gr-card-subject">…{gr.snippet}…</p>
+                  <div className="gr-card-meta tabular-nums">
+                    {t(lang, 'grNoPrefix')} {gr.gr_number} · p. {gr.match_page}
+                  </div>
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
       </main>
 
       {/* Help Dialog */}

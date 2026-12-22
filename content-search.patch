@@ -1,0 +1,166 @@
+--- a/backend/main.py
++++ b/backend/main.py
+@@ -22,7 +22,7 @@
+ from rag.answer import AnswerCache, build_llm_from_config
+ from rag.pipeline import AnswerPipeline
+ from rag.retrieve import Retriever
+-from routes import admin, ask, grs, summarize
++from routes import admin, ask, grs, search, summarize
+ from verification.highlight import PageStore
+ 
+ 
+@@ -103,6 +103,7 @@
+ )
+ app.include_router(ask.router)
+ app.include_router(grs.router)
++app.include_router(search.router)
+ app.include_router(summarize.router)
+ app.include_router(admin.router)
+ 
+--- a/backend/routes/search.py
++++ b/backend/routes/search.py
+@@ -0,0 +1,40 @@
++"""GET /search : find GRs by what is written INSIDE them (no Gemini call)."""
++
++from fastapi import APIRouter, Query, Request
++
++router = APIRouter()
++
++
++@router.get("/search")
++def search_content(
++    request: Request,
++    query: str = Query("", max_length=1000),
++    department: str = "",
++    year: str = "",
++    language: str = "",
++    limit: int = Query(5, ge=1, le=20),
++):
++    q = query.strip()
++    if not q:
++        return []
++    store = request.app.state.grs
++    retriever = request.app.state.retriever
++    index = retriever.index
++
++    # GRs that pass the dropdown filters
++    allowed = {str(r["gr_id"]) for r in store.search(department=department, year=year, language=language)}
++    # if filters removed some GRs, look at every chunk so matches are not lost
++    pool = len(index.chunks) if len(allowed) < len(store.records) else 50
++    hits = index.search(q, retriever.embedder, k=pool * 2, pool=pool)
++
++    results, seen = [], set()
++    for hit in hits:  # best first, so the first chunk of a GR is its best one
++        chunk = hit["chunk"]
++        gr_id = str(chunk["gr_id"])
++        if gr_id in seen or gr_id not in allowed:
++            continue
++        seen.add(gr_id)
++        results.append({**store.get(gr_id), "match_page": chunk["page"], "snippet": chunk["text"][:220]})
++        if len(results) == limit:
++            break
++    return results
+--- a/frontend/src/api.js
++++ b/frontend/src/api.js
+@@ -68,6 +68,21 @@
+   }
+ }
+ 
++/** GET /search : GRs whose text matches, with the page and a snippet */
++export async function searchGrContent({ query, department = 'All departments', year = 'Year', language = 'all' }) {
++  const params = new URLSearchParams({ query: query.trim() });
++  if (department !== 'All departments') params.set('department', department);
++  if (year !== 'Year') params.set('year', year);
++  if (language !== 'all') params.set('language', language);
++  try {
++    const items = await getJson(`/search?${params.toString()}`);
++    return items.map(normalizeGr);
++  } catch (err) {
++    console.error('searchGrContent failed:', err);
++    return [];
++  }
++}
++
+ /** GET /grs/{id} */
+ export async function getGrById(grId) {
+   try {
+--- a/frontend/src/pages/HomePage.jsx
++++ b/frontend/src/pages/HomePage.jsx
+@@ -5,7 +5,7 @@
+ import { useEffect, useState } from 'react';
+ import { ChevronDown, HelpCircle, Search, X } from 'lucide-react';
+ import { LANGUAGES } from '../data/mockGrs';
+-import { getFilterOptions, searchGrs } from '../api';
++import { getFilterOptions, searchGrContent, searchGrs } from '../api';
+ import { t } from '../i18n';
+ import BrandMark from '../components/BrandMark';
+ 
+@@ -21,6 +21,10 @@
+   useEffect(() => {
+     getFilterOptions().then(setOptions).catch(() => { });
+   }, []);
++  const [content, setContent] = useState({ key: '', items: [] });
++  // results belong to one query + filter combination; anything else is stale
++  const searchKey = JSON.stringify([query.trim(), department, year, language]);
++  const contentMatches = content.key === searchKey ? content.items : [];
+   const [showHelp, setShowHelp] = useState(false);
+ 
+   const hasActiveFilters =
+@@ -53,6 +57,10 @@
+   const handleSubmit = (e) => {
+     e.preventDefault();
+     searchGrs({ query, department, year, language }).then(setResults);
++    if (query.trim()) {
++      searchGrContent({ query, department, year, language })
++        .then((items) => setContent({ key: searchKey, items }));
++    }
+   };
+ 
+   const handleResetFilters = () => {
+@@ -71,6 +79,9 @@
+         .filter(Boolean)
+       : results;
+ 
++  // don't repeat GRs already listed as title matches
++  const textOnly = contentMatches.filter((m) => !displayedGrs.some((g) => g.gr_id === m.gr_id));
++
+   const sectionTitle = hasActiveFilters
+     ? `${t(lang, 'matchingGrs')} (${displayedGrs.length})`
+     : recentGrIds.length > 0
+@@ -204,7 +215,7 @@
+             )}
+           </div>
+ 
+-          {displayedGrs.length === 0 ? (
++          {displayedGrs.length === 0 && textOnly.length > 0 ? null : displayedGrs.length === 0 ? (
+             <div className="empty-state-card">
+               <svg
+                 width="48"
+@@ -280,6 +291,27 @@
+             </div>
+           )}
+         </section>
++
++        {textOnly.length > 0 && (
++          <section className="cards-section">
++            <div className="cards-section-header">
++              <h2 className="cards-section-title">
++                {lang === 'mr' ? 'मजकुरात आढळलेले संभाव्य जीआर' : 'Possible matches inside GR text'}
++              </h2>
++            </div>
++            <div className="gr-cards-grid">
++              {textOnly.map((gr) => (
++                <button key={gr.gr_id} type="button" className="gr-card" onClick={() => onOpenGr(gr.gr_id)}>
++                  <h3 className="gr-card-title">{gr.short_title}</h3>
++                  <p className="gr-card-subject">…{gr.snippet}…</p>
++                  <div className="gr-card-meta tabular-nums">
++                    {t(lang, 'grNoPrefix')} {gr.gr_number} · p. {gr.match_page}
++                  </div>
++                </button>
++              ))}
++            </div>
++          </section>
++        )}
+       </main>
+ 
+       {/* Help Dialog */}
