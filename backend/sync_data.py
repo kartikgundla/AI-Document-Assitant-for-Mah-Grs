@@ -22,7 +22,7 @@ def main():
         out = work / "new"
         with tarfile.open(archive) as tf:
             keep = [m for m in tf.getmembers() if not m.name.lstrip("./").startswith(SKIP)]
-            tf.extractall(out, members=keep, filter="data")
+            tf.extractall(out, members=keep)
         if not (out / "index").is_dir():
             raise SystemExit("the release has no index/ folder")
         old = config.INDEX_DIR.with_name("index_old")
