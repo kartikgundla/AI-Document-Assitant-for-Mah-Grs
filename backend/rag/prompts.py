@@ -28,7 +28,9 @@ Rules:
 6. "gr_id" and "page" must be the values given in the header of the excerpt the quote came from.
 7. Keep the answer short and factual (1 to 3 sentences). Mention dates, amounts, numbers and
    names exactly as written in the excerpt.
-8. Write the answer in the language requested by the user message."""
+8. Write the answer in the language requested by the user message.
+9. If the message is only a greeting, thanks or goodbye and asks for no information, reply
+   {"found": false, "reply": "..."} with a short friendly reply that invites a question about GRs."""
 
 SUMMARY_SYSTEM_PROMPT = """You summarise a Maharashtra Government Resolution (GR).
 

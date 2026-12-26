@@ -103,6 +103,9 @@ class AnswerPipeline:
         except AnswerFormatError:
             log.exception("LLM reply was malformed")
             return _error("The answer could not be produced in a valid form. Please try again."), "error_format"
+        if not answer.found and answer.answer:     # greeting or thanks: nothing to cite
+            return {"status": "ok", "answer": answer.answer, "language": detect_language(answer.answer),
+                    "citations": []}, "small_talk"
         if not answer.found:
             return _not_found(), "llm_not_found"
 

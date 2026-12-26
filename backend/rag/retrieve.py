@@ -21,6 +21,8 @@ from __future__ import annotations
 import re
 from typing import Any, Callable, Dict, List, Optional
 
+from rag.glossary import concepts, keyword_ranking
+
 __all__ = ["Retriever"]
 
 _GR_ID_RE = re.compile(r"(?<!\d)\d{18}(?!\d)")
@@ -85,6 +87,12 @@ class Retriever:
                 cur = merged.setdefault(cid, {"chunk": h["chunk"], "score": 0.0, "cosine": h["cosine"]})
                 cur["score"] += 1.0 / (_RRF_K + rank)
                 cur["cosine"] = max(cur["cosine"], h["cosine"])
+        # third list: word-start matching with English <-> Marathi terms (BM25 needs exact words)
+        chunks = [c for c in self.index.chunks if not gr_id or c["gr_id"] == gr_id]
+        for q in queries:      # one list per language, so each one gets a say
+            for rank, chunk in enumerate(keyword_ranking(chunks, concepts(q), k)):
+                cur = merged.setdefault(chunk["chunk_id"], {"chunk": chunk, "score": 0.0, "cosine": 0.0})
+                cur["score"] += 1.0 / (_RRF_K + rank)
         return sorted(merged.values(), key=lambda m: -m["score"])
 
     def retrieve(self, question: str, top_k: int = 5, *, gr_id: Optional[str] = None) -> List[Dict[str, Any]]:

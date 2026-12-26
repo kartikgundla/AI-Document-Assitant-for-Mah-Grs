@@ -24,7 +24,7 @@ from rag.pipeline import AnswerPipeline
 from rag.retrieve import Retriever
 from routes import admin, ask, grs, search, summarize
 from verification.highlight import PageStore
-
+from ingestion.subject import subject_from_page
 def load_summaries() -> dict:
     """``data/summaries.json`` (a list of {gr_id, points}) as {gr_id: entry}; empty if not built yet."""
     path = Path(config.SUMMARIES_FILE)
@@ -42,6 +42,10 @@ def load_state(app: FastAPI) -> dict:
     """
     grs_store = GrStore.from_config()
     pages = PageStore.from_config()
+    for rec in grs_store.records:          # no title in the register: read it from page 1
+        if not rec.get("subject"):
+            first = pages.get(rec["gr_id"], 1)
+            rec["subject"] = subject_from_page(first.text) if first else ""
     summaries = load_summaries()
     llm = build_llm_from_config()  # None when GEMINI_API_KEY is not set
 

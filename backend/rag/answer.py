@@ -143,7 +143,8 @@ def parse_llm_json(text: str) -> LLMAnswer:
     if not isinstance(found, bool):
         raise AnswerFormatError('"found" must be true or false')
     if not found:
-        return LLMAnswer(found=False)
+        reply = obj.get("reply")        # only set for greetings (prompts.py, rule 9)
+        return LLMAnswer(found=False, answer=reply.strip() if isinstance(reply, str) and reply.strip() else None)
 
     answer, quote = obj.get("answer"), obj.get("quote")
     if not isinstance(answer, str) or not answer.strip():
