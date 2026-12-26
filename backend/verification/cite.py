@@ -11,8 +11,7 @@ from __future__ import annotations
 import re
 from typing import List, Optional, Sequence, Tuple
 
-from ingestion.normalise import normalise_text
-
+from ingestion.normalise import normalise_text, to_ascii_digits
 __all__ = ["clean_quote", "find_quote", "find_quote_in_pages"]
 
 _WRAP_CHARS = " \t\r\n\"'\u201c\u201d\u2018\u2019\u00ab\u00bb"
@@ -43,10 +42,10 @@ def find_quote(quote: str, page_text: str, *, min_chars: int = 8) -> Optional[Tu
     Quotes shorter than ``min_chars`` non-space characters are never accepted: a two-word
     "quote" proves nothing.
     """
-    q_compact, _ = _compact(clean_quote(quote))
+    q_compact, _ = _compact(to_ascii_digits(clean_quote(quote)))
     if len(q_compact) < min_chars or not page_text:
         return None
-    p_compact, p_index = _compact(page_text)
+    p_compact, p_index = _compact(to_ascii_digits(page_text))
     i = p_compact.find(q_compact)
     if i < 0:
         return None

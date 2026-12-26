@@ -17,9 +17,11 @@ from typing import Any, Callable, Dict, List
 __all__ = ["is_marathi", "make_expander"]
 
 _SYSTEM = (
-    "You translate search questions about Maharashtra Government Resolutions. "
-    'Reply with JSON only: {"query": "<translation>"}. Keep numbers, dates, GR numbers and names '
-    "exactly as written. Do not answer the question."
+    "You prepare search keywords for Maharashtra Government Resolutions, written in Marathi and English. "
+    'Reply with JSON only: {"english": "...", "marathi": "..."}. In each, give only the important words '
+    "of the query in that language, without question words or filler, using the wording a Government "
+    "Resolution would use. Keep numbers, dates and GR numbers as written. For a greeting or small talk, "
+    "use empty strings. Do not answer the question."
 )
 _FENCE = re.compile(r"^```(?:json)?\s*|\s*```$", re.IGNORECASE)
 
@@ -39,14 +41,14 @@ def make_expander(llm: Any, *, max_cache: int = 500) -> Callable[[str], List[str
         key = question.strip()
         if key in cache:
             return cache[key]
-        target = "English" if is_marathi(key) else "Marathi"
         result: List[str] = []
         try:
-            raw = llm.generate(_SYSTEM, f"Translate this question into {target}:\n{key}")
+            raw = llm.generate(_SYSTEM, f"Query:\n{key}")
             obj = json.loads(_FENCE.sub("", raw.strip()))
-            text = obj.get("query") if isinstance(obj, dict) else None
-            if isinstance(text, str) and text.strip() and text.strip() != key:
-                result = [text.strip()]
+            for name in ("marathi", "english", "query"):
+                text = obj.get(name)
+                if isinstance(text, str) and text.strip() and text.strip() != key:
+                    result.append(text.strip())
         except Exception:  # translation is a bonus; never break retrieval because of it
             result = []
         if len(cache) >= max_cache:

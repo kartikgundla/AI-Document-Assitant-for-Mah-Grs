@@ -49,7 +49,8 @@ except ImportError:
     pass
 
 CACHE_DIR = DATA_DIR / "cache"          # cached Gemini answers (saves free-tier quota)
-TOP_K = int(os.getenv("GR_TOP_K", "5"))                    # chunks sent to Gemini
+TOP_K = int(os.getenv("GR_TOP_K", "8"))
+QUERY_TRANSLATE = os.getenv("GR_QUERY_TRANSLATE", "1").lower() in {"1", "true", "yes"}                    # chunks sent to Gemini
 # Questions whose best chunk has a cosine score below this skip Gemini and return "not found".
 # 0.0 = off. Set it from:  python evaluation/run_eval.py --calibrate
 MIN_DENSE_SCORE = float(os.getenv("GR_MIN_DENSE_SCORE", "0.0"))
