@@ -4,10 +4,15 @@
 
 import { useEffect, useState } from 'react';
 import { ChevronDown, HelpCircle, Search, X } from 'lucide-react';
-import { LANGUAGES } from '../data/mockGrs';
 import { getFilterOptions, searchGrContent, searchGrs } from '../api';
 import { t } from '../i18n';
 import BrandMark from '../components/BrandMark';
+
+const LANGUAGES = [
+  { value: 'all', label: 'मराठी / English' },
+  { value: 'mr', label: 'मराठी (Marathi)' },
+  { value: 'en', label: 'English' },
+];
 
 export default function HomePage({ lang, recentGrIds, onOpenGr }) {
   const [query, setQuery] = useState('');
