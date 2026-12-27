@@ -123,7 +123,7 @@ def test_ingest_with_reload_reloads_only_after_success(client, app, monkeypatch)
 # ---------------------------------------------------------------- main.load_state
 class _Fake:
     def __init__(self, n):
-        self.records = [0] * n
+        self.records = [{"gr_id": f"20000101000000{i:04d}", "subject": "x"} for i in range(n)]
 
     def __len__(self):
         return len(self.records)
@@ -140,7 +140,7 @@ def _patch_loaders(monkeypatch, grs_n=2, pages_n=5, grs_error=None):
     monkeypatch.setattr(main, "load_summaries", lambda: {})
     monkeypatch.setattr(main, "build_llm_from_config", lambda: None)
     monkeypatch.setattr(main.Retriever, "from_config",
-                        staticmethod(lambda: SimpleNamespace(embedder="the-model")))
+                        staticmethod(lambda **kwargs: SimpleNamespace(embedder="the-model")))
     monkeypatch.setattr(main, "AnswerPipeline", lambda *a, **kw: SimpleNamespace(args=a))
 
 
