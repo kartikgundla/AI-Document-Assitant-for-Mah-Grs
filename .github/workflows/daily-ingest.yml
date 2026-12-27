@@ -93,10 +93,12 @@ jobs:
                          if f.startswith("pdfs/") and f.endswith(".pdf"))
           todo = [f for f in files if pathlib.Path(f).stem not in known]
           limit = int(os.environ.get("LIMIT") or 0)
+          print(f"{len(todo)} new PDFs waiting on Hugging Face")
           if limit: todo = todo[:limit]
+          print(f"downloading {len(todo)} this run")
           for f in todo:
               hf_hub_download(repo, f, repo_type="dataset", local_dir="data", token=tok)
-          print(f"{len(todo)} new PDFs downloaded, {len(known)} already processed")
+          print(f"{len(known)} already processed")
           EOF
 
       # 8. Mahi's pipeline
