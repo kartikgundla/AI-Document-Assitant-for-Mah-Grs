@@ -6,6 +6,10 @@ Reads
     data/download_manifest.csv   gr_id, department, ...          (Onkar's download manifest)
     data/gr_metadata.csv         gr_id, title, pdf_url           (saved by monitor_new_grs.py)
 and writes them into the register as department, subject and source_url.
+The subject is saved with subject_source, in this order of priority:
+    manual   gr_subjects_manual.csv (gr_id,title) in the project root: your own corrections
+    website  the title in gr_metadata.csv
+    page1    read from page 1, only when the register has no subject yet
 
 It only UPDATES GRs that are already in the register. The manifest lists thousands of GRs
 that were never extracted; adding them would make the app list GRs it cannot search.
@@ -15,11 +19,13 @@ from __future__ import annotations
 
 import argparse
 import csv
+import json
 import sys
 from pathlib import Path
 
 import config
-from ingestion.register import add_or_update_many
+from ingestion.register import _read, add_or_update_many
+from ingestion.subject import subject_from_page
 
 
 def _rows(path: Path):
@@ -47,7 +53,31 @@ def collect(manifest: Path, metadata: Path) -> dict:
     return out
 
 
-def fill(manifest=None, metadata=None, register=None, dry_run: bool = False) -> dict:
+def add_subjects(items: dict, records: list, manual: Path, pages: Path) -> None:
+    """Set subject + subject_source in `items` for GRs that are already in the register."""
+    fixes = {(r.get("gr_id") or "").strip(): (r.get("title") or "").strip() for r in _rows(manual)}
+    first = {}
+    if pages.is_file():
+        for p in json.loads(pages.read_text(encoding="utf-8")):
+            if int(p["page"]) == 1:
+                first[str(p["gr_id"])] = p.get("text") or ""
+    for rec in records:
+        gid = str(rec.get("gr_id"))
+        meta = items.get(gid, {})
+        if fixes.get(gid):
+            meta.update(subject=fixes[gid], subject_source="manual")
+        elif meta.get("subject"):
+            meta["subject_source"] = "website"
+        elif not rec.get("subject"):
+            guess = subject_from_page(first.get(gid, ""))
+            if guess:
+                meta.update(subject=guess, subject_source="page1")
+        if meta:
+            items[gid] = meta
+
+
+def fill(manifest=None, metadata=None, register=None, dry_run: bool = False,
+         manual=None, pages=None) -> dict:
     if manifest:
         manifest = Path(manifest)
     else:   # download.py writes it inside data/, monitor_new_grs.py in the project root
@@ -58,12 +88,14 @@ def fill(manifest=None, metadata=None, register=None, dry_run: bool = False) -> 
         (p for p in (config.ROOT / "gr_metadata.csv", config.DATA_DIR / "gr_metadata.csv") if p.is_file()),
         config.DATA_DIR / "gr_metadata.csv")
     register = Path(register) if register else Path(config.REGISTER_FILE)
+    manual = Path(manual) if manual else config.ROOT / "gr_subjects_manual.csv"
+    pages = Path(pages) if pages else Path(config.CLEAN_PAGES_FILE)
     if not manifest.is_file() and not metadata.is_file():
         raise FileNotFoundError(f"neither {manifest} nor {metadata} exists")
 
     items = collect(manifest, metadata)
+    add_subjects(items, _read(register)[0], manual, pages)
     if dry_run:
-        from ingestion.register import _read
         known = {str(r.get("gr_id")) for r in _read(register)[0]}
         hit = [g for g in items if g in known]
         return {"would_update": len(hit), "not_in_register": len(items) - len(hit), "dry_run": True}
