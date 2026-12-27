@@ -80,6 +80,8 @@ class AnswerPipeline:
             return _error(f"The question is too long (maximum {MAX_QUESTION_CHARS} characters)."), "error_long_question"
         if language not in _LANGS:
             language = "auto"
+        if language == "auto":        # reply in the language of the question, not of the GR text
+            language = detect_language(question)
         if gr_id and self.grs is not None and gr_id not in self.grs:
             return _error("Selected GR could not be found."), "error_unknown_gr"
         if self.llm is None:
@@ -91,9 +93,9 @@ class AnswerPipeline:
             log.exception("retrieval failed")
             return _error("Search failed. Please try again."), "error_retrieval"
         if not hits:
-            return _not_found(), "no_hits"
+            return {**_not_found(), "language": language}, "no_hits"
         if not enough_evidence(hits, self.min_dense_score):
-            return _not_found(), "weak_evidence"
+            return {**_not_found(), "language": language}, "weak_evidence"
 
         try:
             answer = generate_answer(question, hits, self.llm, language=language, cache=self.cache)
@@ -107,12 +109,12 @@ class AnswerPipeline:
             return {"status": "ok", "answer": answer.answer, "language": detect_language(answer.answer),
                     "citations": []}, "small_talk"
         if not answer.found:
-            return _not_found(), "llm_not_found"
+            return {**_not_found(), "language": language}, "llm_not_found"
 
         citation = self._cite(answer, hits)
         if citation is None:
             if not self.allow_unverified:
-                return _not_found(), "quote_not_on_page"
+                return {**_not_found(), "language": language}, "quote_not_on_page"
             citation = {
                 "gr_id": answer.gr_id, "gr_number": self._gr_number(answer.gr_id), "page": answer.page,
                 "quote": answer.quote, "verified": False, "highlight": [],
