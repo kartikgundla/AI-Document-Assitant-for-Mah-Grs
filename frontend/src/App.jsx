@@ -44,15 +44,25 @@ function loadSavedRecents() {
   return DEFAULT_RECENTS;
 }
 
+function loadSaved(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
 function App() {
-  const [view, setView] = useState('home');
+  const [view, setView] = useState(() => loadSaved('gr_assistant_session', {}).view || 'home');
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   const [settings, setSettings] = useState(loadSavedSettings);
   const [recentGrIds, setRecentGrIds] = useState(loadSavedRecents);
-  const [openTabIds, setOpenTabIds] = useState([]);
-  const [activeGrId, setActiveGrId] = useState(null);
+  const [openTabIds, setOpenTabIds] = useState(() => loadSaved('gr_assistant_session', {}).openTabIds || []);
+  const [activeGrId, setActiveGrId] = useState(() => loadSaved('gr_assistant_session', {}).activeGrId || null);
+  const [messagesByGr, setMessagesByGr] = useState(() => loadSaved('gr_assistant_chats', {}));
   const [isSoftSwitching, setIsSoftSwitching] = useState(false);
 
   const [allGrs, setAllGrs] = useState([]);
@@ -92,6 +102,22 @@ function App() {
     }
   }, [recentGrIds]);
 
+  useEffect(() => {
+    try {
+      localStorage.setItem('gr_assistant_session', JSON.stringify({ view, openTabIds, activeGrId }));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [view, openTabIds, activeGrId]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('gr_assistant_chats', JSON.stringify(messagesByGr));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [messagesByGr]);
+
   const handleUpdateSetting = (key, value) => {
     const isSoftTransition = key === 'theme' || key === 'language';
     const reducedMotion =
@@ -127,6 +153,7 @@ function App() {
 
   const handleClearHistory = () => {
     setRecentGrIds([]);
+    setMessagesByGr({});
   };
 
   const handleOpenGr = (grId) => {
@@ -170,6 +197,8 @@ function App() {
             allGrs={allGrs}
             openTabIds={openTabIds}
             activeGrId={activeGrId}
+            messagesByGr={messagesByGr}
+            setMessagesByGr={setMessagesByGr}
             onSelectTab={setActiveGrId}
             onCloseTab={handleCloseTab}
             onOpenGrFromSearch={handleOpenGr}

@@ -14,6 +14,8 @@ export default function WorkspacePage({
   allGrs,
   openTabIds,
   activeGrId,
+  messagesByGr,
+  setMessagesByGr,
   onSelectTab,
   onCloseTab,
   onOpenGrFromSearch,
@@ -23,8 +25,6 @@ export default function WorkspacePage({
     .map((id) => allGrs.find((g) => g.gr_id === id))
     .filter(Boolean);
 
-  // Start every GR with a fresh chat (chats are never pre-populated or persisted)
-  const [messagesByGr, setMessagesByGr] = useState({});
   const [pageByGr, setPageByGr] = useState({});
   const [citationByGr, setCitationByGr] = useState({});
   const [citationKeyByGr, setCitationKeyByGr] = useState({});
