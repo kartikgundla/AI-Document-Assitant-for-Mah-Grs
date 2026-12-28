@@ -1,5 +1,6 @@
 import json
 
+import pytest
 from rag.pipeline import AnswerPipeline
 from verification.highlight import PageStore
 
@@ -41,7 +42,7 @@ def test_good_answer_is_verified_and_cites_the_page():
 
 def test_made_up_quote_becomes_not_found():
     out = pipeline([hit()], found(quote="हा मजकूर पानावर कुठेही नाही")).ask("प्रश्न?")
-    assert out == {"status": "not_found", "answer": None, "citations": []}
+    assert out == {"status": "not_found", "answer": None, "citations": [], "language": "mr"}
 
 
 def test_wrong_page_from_model_is_corrected_to_where_the_quote_really_is():
@@ -69,3 +70,8 @@ def test_bad_input_and_missing_llm_give_readable_errors():
 
 def test_malformed_model_reply_is_an_error_not_a_crash():
     assert pipeline([hit()], "sorry, I cannot").ask("प्रश्न?")["status"] == "error"
+
+@pytest.mark.parametrize("question,lang", [("शेवटची तारीख काय आहे?", "mr"), ("What is the last date?", "en")])
+def test_auto_language_follows_question(question, lang):
+    out = pipeline([hit()], found(quote="हा मजकूर पानावर कुठेही नाही")).ask(question)
+    assert out["language"] == lang

@@ -28,9 +28,9 @@ export default function AnswrCard({
         <div className="chat-bubble-assistant is-not-found">
           <div className="caution-badge">
             <Info size={14} />
-            <span>{t(lang, 'notFoundTitle')}</span>
+            <span>{t(message.language || lang, 'notFoundTitle')}</span>
           </div>
-          <p className="answer-not-found-hint">{t(lang, 'notFoundHint')}</p>
+          <p className="answer-not-found-hint">{t(message.language || lang, 'notFoundHint')}</p>
         </div>
       </div>
     );
