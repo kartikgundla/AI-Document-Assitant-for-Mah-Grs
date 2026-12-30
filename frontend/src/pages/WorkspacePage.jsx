@@ -122,7 +122,7 @@ export default function WorkspacePage({
     setCitationKeyByGr((prev) => ({ ...prev, [activeGr.gr_id]: null }));
   };
 
-    const handleSendQuestion = async (questionText) => {
+  const handleSendQuestion = async (questionText) => {
     const grId = activeGr.gr_id;
     const userMsg = {
       id: `u-${Date.now()}`,
@@ -146,6 +146,8 @@ export default function WorkspacePage({
       language: res.language,
       text: res.status === 'error' ? res.message : res.answer,   // <- only this line changed
       citations: res.citations || [],
+      question: questionText,
+      userId: userMsg.id,
     };
 
     setMessagesByGr((prev) => ({
@@ -162,6 +164,17 @@ export default function WorkspacePage({
       setCitationByGr((prev) => ({ ...prev, [grId]: firstCit }));
       setCitationKeyByGr((prev) => ({ ...prev, [grId]: key }));
     }
+  };
+
+  const handleRetry = (failed) => {
+      if (isThinking) return;
+      const grId = activeGr.gr_id;
+      // remove the failed question and its error, or the question appears twice
+      setMessagesByGr((prev) => ({
+        ...prev,
+        [grId]: (prev[grId] || []).filter((m) => m.id !== failed.id && m.id !== failed.userId),
+      }));
+      handleSendQuestion(failed.question);
   };
 
   const handleUploadLocalPdf = (file) => {
@@ -277,6 +290,7 @@ export default function WorkspacePage({
           onSendQuestion={handleSendQuestion}
           panelMode={panelMode}
           onChangePanelMode={setPanelMode}
+          onRetry={handleRetry}
           summaryPoints={summaryByGr[activeGr.gr_id] || activeGr.summary_points || []}
           onJumpToPage={(pageNum) => {
             setMobilePdfOpen(true);

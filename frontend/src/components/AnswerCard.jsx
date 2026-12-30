@@ -4,8 +4,7 @@
 
 import { CheckCircle2, Info } from 'lucide-react';
 import { t } from '../i18n';
-
-
+import { RotateCcw } from 'lucide-react';
 
 export default function AnswrCard({
   lang,
@@ -13,11 +12,29 @@ export default function AnswrCard({
   activeCitationKey,
   onSelectCitation,
   registerChipRef,
+  onRetry,
 }) {
   if (message.role === 'user') {
     return (
       <div className="chat-row chat-row-user">
         <div className="chat-bubble-user">{message.text}</div>
+      </div>
+    );
+  }
+
+  if (message.status === 'error') {
+    return (
+      <div className="chat-row chat-row-assistant">
+        <div className="chat-bubble-assistant is-error" role="alert">
+          <strong>{t(lang, 'errorTitle')}</strong>
+          <p className="answer-not-found-hint">{message.text}</p>
+          {message.question && (
+            <button type="button" className="secondary-btn" onClick={() => onRetry(message)}>
+              <RotateCcw size={14} />
+              <span>{t(lang, 'retryBtn')}</span>
+            </button>
+          )}
+        </div>
       </div>
     );
   }
@@ -73,7 +90,7 @@ export default function AnswrCard({
                     onClick={() => onSelectCitation(cit, citKey)}
                     aria-pressed={isSelected}
                   >
-                    p.{cit.page} · ¶{cit.paragraph || idx + 1}
+                    p.{cit.page}
                   </button>
                   {cit.quote && (
                     <div className="citation-preview-popover" role="tooltip">
