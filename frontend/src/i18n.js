@@ -82,6 +82,8 @@ export const UI_STRINGS = {
     helpStep2: 'Read the original PDF on the left and ask questions in English or Marathi on the right.',
     helpStep3: 'Click any citation chip like p.1 to jump to that page and fade in the yellow passage highlight. Press Esc to clear focus.',
     helpStep4: 'If the GR does not contain the answer, the assistant replies "Information not found in the provided GRs."',
+    errorTitle: 'Could not get an answer',
+    retryBtn: 'Try again',
   },
   mr: {
     appName: 'जीआर सहाय्यक',
@@ -162,6 +164,8 @@ export const UI_STRINGS = {
     helpStep2: 'डावीकडे मूळ पीडीएफ वाचा आणि उजवीकडे मराठी किंवा इंग्रजीत प्रश्न विचारा.',
     helpStep3: 'p.1 सारख्या संदर्भ बटनावर क्लिक केल्यास संबंधित पृष्ठ उघडते व पिवळा हायलाइट दिसतो. Esc दाबून हायलाइट बंद करता येतो.',
     helpStep4: 'जर उत्तर जीआरमध्ये नसेल, तर सहाय्यक माहिती उपलब्ध नसल्याचे स्पष्ट सांगतो.',
+    errorTitle: 'उत्तर मिळू शकले नाही',
+    retryBtn: 'पुन्हा प्रयत्न करा',
   },
 };
 

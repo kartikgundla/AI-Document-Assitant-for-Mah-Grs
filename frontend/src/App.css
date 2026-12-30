@@ -1157,6 +1157,12 @@
   gap: var(--space-2);
 }
 
+.chat-bubble-assistant.is-error {
+  border-color: var(--error);
+  background: var(--error-bg);
+  align-items: flex-start;
+}
+
 /* Green reserved strictly for "verified against the GR" */
 .verified-badge {
   align-self: flex-start;

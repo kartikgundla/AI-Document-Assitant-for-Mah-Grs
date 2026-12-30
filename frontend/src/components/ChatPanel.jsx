@@ -20,6 +20,7 @@ export default function ChatPanel({
   onChangePanelMode,
   summaryPoints,
   onJumpToPage,
+  onRetry,
 }) {
   const [input, setInput] = useState('');
   const [showLoader, setShowLoader] = useState(false);
@@ -145,6 +146,7 @@ export default function ChatPanel({
                     activeCitationKey={activeCitationKey}
                     onSelectCitation={onSelectCitation}
                     registerChipRef={registerChipRef}
+                    onRetry={onRetry}
                   />
                 ))}
 
