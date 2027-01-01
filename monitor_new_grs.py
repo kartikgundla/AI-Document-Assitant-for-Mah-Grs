@@ -571,9 +571,9 @@ def upload_pdf_to_huggingface(api, record, pdf_path):
     )
 
     if api.file_exists(
-        path_in_repo=repository_path,
-        repo_id=HF_REPO_ID,
-        repo_type=HF_REPO_TYPE,
+    filename=repository_path,
+    repo_id=HF_REPO_ID,
+    repo_type=HF_REPO_TYPE,
     ):
 
         print(
