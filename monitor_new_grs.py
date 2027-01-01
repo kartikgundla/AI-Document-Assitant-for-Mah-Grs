@@ -26,7 +26,7 @@ HF_REPO_ID = "Onkar1809/maharashtra-gr-dataset"
 HF_REPO_TYPE = "dataset"
 
 START_PAGE = 1
-END_PAGE = 10
+END_PAGE = 20
 
 DATA_DIR = Path("../Data")
 PDF_DIR = DATA_DIR / "pdfs"
